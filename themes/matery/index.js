@@ -6,7 +6,6 @@ import ShareBar from '@/components/ShareBar'
 import WWAds from '@/components/WWAds'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
-import { loadWowJS } from '@/lib/plugins/wow'
 import { isBrowser } from '@/lib/utils'
 import dynamic from 'next/dynamic'
 import SmartLink from '@/components/SmartLink'
@@ -40,8 +39,8 @@ const AlgoliaSearchModal = dynamic(
   { ssr: false }
 )
 
-const ParticleNetwork = dynamic(
-  () => import('@/components/HeroBackground/ParticleNetwork'),
+const AmbientField = dynamic(
+  () => import('@/components/HeroBackground/AmbientField'),
   { ssr: false }
 )
 
@@ -64,31 +63,20 @@ const LayoutBase = props => {
   const { children, post } = props
   const { fullWidth } = useGlobal()
   const router = useRouter()
-  const shouldAnimate =
-    router.pathname === '/' && siteConfig('HOME_ENTRANCE_ANIMATION', true)
-  const animatedBackground = router.pathname === '/'
-  const [entrancePhase, setEntrancePhase] = useState(
-    shouldAnimate ? 'waiting' : 'done'
-  )
-  const entranceStarted = useRef(false)
-  // 加载wow动画
-  useEffect(() => {
-    loadWowJS()
-  }, [])
-  useEffect(() => {
-    if (entrancePhase !== 'playing') return
+  const [petReady, setPetReady] = useState(false)
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setEntrancePhase('done')
-      return
+  // 首屏渲染稳定后再延迟挂载桌宠，确保不抢占首屏主线程
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(() => setPetReady(true), {
+        timeout: 1200
+      })
+      return () => window.cancelIdleCallback(id)
     }
-
-    const timer = window.setTimeout(() => {
-      setEntrancePhase('done')
-    }, 2050)
-
+    const timer = window.setTimeout(() => setPetReady(true), 700)
     return () => window.clearTimeout(timer)
-  }, [entrancePhase])
+  }, [])
   const containerSlot =
     router.route === '/' ? (
       <Announcement {...props} />
@@ -112,35 +100,14 @@ const LayoutBase = props => {
     <ThemeGlobalMatery.Provider value={{ searchModal }}>
       <div
         id='theme-matery'
-        className={`${siteConfig('FONT_STYLE')} matery-home-phase-${entrancePhase} min-h-screen w-full scroll-smooth`}
+        className={`${siteConfig('FONT_STYLE')} min-h-screen w-full scroll-smooth bg-[#0b0c10] text-[#f4f4f6]`}
       >
         <Style />
 
-        {/* 全屏固定星空背景 */}
-        <div className='fixed inset-0 z-0 overflow-hidden bg-slate-950'>
-          <div
-            className={`matery-home-scene matery-home-entrance-surface absolute inset-0 matery-home-entrance-${entrancePhase}`}
-          >
-            <ParticleNetwork
-              key={animatedBackground ? 'animated' : 'static'}
-              animated={animatedBackground}
-              meteorsEnabled={animatedBackground && entrancePhase === 'done'}
-              onReady={() => {
-                if (!shouldAnimate || entranceStarted.current) return
-                entranceStarted.current = true
-                if (
-                  window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                ) {
-                  setEntrancePhase('done')
-                  return
-                }
-                requestAnimationFrame(() => setEntrancePhase('playing'))
-              }}
-            />
-          </div>
-        </div>
+        {/* 轻量 Obsidian 环境光场 + 鼠标柔和微光 */}
+        <AmbientField interactive={true} />
 
-        <div className='min-h-screen flex flex-col justify-between w-full'>
+        <div className='relative z-10 min-h-screen flex flex-col justify-between w-full'>
           {/* 顶部导航栏 */}
           <Header {...props} />
 
@@ -149,7 +116,7 @@ const LayoutBase = props => {
 
           <main
             id='wrapper'
-            className={`${siteConfig('MATERY_HOME_BANNER_ENABLE', null, CONFIG) ? '' : 'pt-16'} flex-1 w-full pt-0 pb-8 md:px-8 lg:px-24 relative`}
+            className={`${siteConfig('MATERY_HOME_BANNER_ENABLE', null, CONFIG) ? '' : 'pt-20'} flex-1 w-full pt-0 pb-12 md:px-8 lg:px-16 xl:px-24 relative`}
           >
             {/* 嵌入区域 */}
             <div
@@ -177,15 +144,8 @@ const LayoutBase = props => {
           <Footer title={siteConfig('TITLE')} />
         </div>
 
-        {/* 入场完成后再加载桌宠资源与运行逻辑 */}
-        {entrancePhase === 'done' && <ShimejiPet />}
-
-        {entrancePhase !== 'done' && (
-          <div
-            aria-hidden='true'
-            className={`matery-home-entrance-veil matery-home-entrance-veil-${entrancePhase}`}
-          />
-        )}
+        {/* 首屏空闲后再挂载桌宠 */}
+        {petReady && <ShimejiPet isArticlePage={Boolean(post)} />}
       </div>
     </ThemeGlobalMatery.Provider>
   )

@@ -12,12 +12,7 @@ import PostSortTabs, {
 } from './PostSortTabs'
 
 /**
- * 文章列表分页表格
- * @param page 当前页
- * @param posts 所有文章
- * @param tags 所有标签
- * @returns {JSX.Element}
- * @constructor
+ * 文章列表分页 Bento 网格（首页第一篇以 Featured 横版卡片呈现）
  */
 const BlogPostListPage = ({
   page = 1,
@@ -48,41 +43,55 @@ const BlogPostListPage = ({
           }))
       : posts
 
+  const enableFeaturedFirst =
+    isHomePostList && Number(page) === 1 && sortedPosts.length >= 3
+
   if (!sortedPosts || sortedPosts.length === 0 || page > totalPage) {
     return <BlogPostListEmpty />
-  } else {
-    return (
-      <div id='posts-wrapper' className='w-full scroll-mt-20'>
-        {isHomePostList ? (
-          <PostSortTabs value={sortMode} onChange={changeSortMode} />
-        ) : (
-          <div className='pt-6' />
-        )}
-        {/* 文章列表 */}
-        <div ref={postListRef} className='pt-2 flex flex-wrap pb-12'>
-          {sortedPosts.map((post, index) => {
-            const postKey = post.id || post.short_id || post.href
-            return (
-              <div
-                key={postKey}
-                data-post-key={postKey}
-                className='w-full p-3 will-change-transform md:w-1/2 md:p-4 xl:w-1/3'
-              >
-                <BlogPostCard index={index} post={post} siteInfo={siteInfo} />
-              </div>
-            )
-          })}
-        </div>
-        {showPagination && (
-          <PaginationSimple
-            page={page}
-            totalPage={totalPage}
-            sortMode={isHomePostList ? sortMode : undefined}
-          />
-        )}
-      </div>
-    )
   }
+
+  return (
+    <div id='posts-wrapper' className='w-full scroll-mt-24'>
+      {isHomePostList ? (
+        <PostSortTabs value={sortMode} onChange={changeSortMode} />
+      ) : (
+        <div className='pt-6' />
+      )}
+      {/* Bento 文章网格 */}
+      <div
+        ref={postListRef}
+        className='grid grid-cols-1 gap-5 px-3 pt-3 pb-10 md:grid-cols-2 md:gap-6 xl:grid-cols-3'
+      >
+        {sortedPosts.map((post, index) => {
+          const postKey = post.id || post.short_id || post.href
+          const isFeatured = enableFeaturedFirst && index === 0
+          return (
+            <div
+              key={postKey}
+              data-post-key={postKey}
+              className={`will-change-transform ${
+                isFeatured ? 'md:col-span-2 xl:col-span-3' : ''
+              }`}
+            >
+              <BlogPostCard
+                index={index}
+                post={post}
+                siteInfo={siteInfo}
+                featured={isFeatured}
+              />
+            </div>
+          )
+        })}
+      </div>
+      {showPagination && (
+        <PaginationSimple
+          page={page}
+          totalPage={totalPage}
+          sortMode={isHomePostList ? sortMode : undefined}
+        />
+      )}
+    </div>
+  )
 }
 
 export default BlogPostListPage

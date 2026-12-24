@@ -72,7 +72,7 @@ const Catalog = ({ toc }) => {
         <Progress />
       </div>
       <div
-        className='overflow-y-auto overscroll-none max-h-36 lg:max-h-96 scroll-hidden'
+        className='overflow-y-auto overscroll-none max-h-36 lg:max-h-[52vh] scroll-hidden'
         ref={tRef}>
         <nav className='h-full  text-black'>
           {toc.map(tocItem => {

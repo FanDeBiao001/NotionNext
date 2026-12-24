@@ -2,11 +2,7 @@ import SmartLink from '@/components/SmartLink'
 import { useRouter } from 'next/router'
 
 /**
- * 简易翻页插件
- * @param page 当前页码
- * @param totalPage 总页数
- * @returns {JSX.Element}
- * @constructor
+ * 简易翻页插件（iOS 毛玻璃胶囊按钮）
  */
 const PaginationSimple = ({ page, totalPage, sortMode }) => {
   const router = useRouter()
@@ -23,10 +19,10 @@ const PaginationSimple = ({ page, totalPage, sortMode }) => {
   return (
     <nav
       aria-label='文章分页'
-      className='my-10 grid w-full grid-cols-2 items-center px-3 font-medium text-black dark:text-gray-100 md:px-4'
+      className='my-10 grid w-full grid-cols-3 items-center px-3 font-medium text-slate-200 md:px-4'
     >
-      {showPrevious && (
-        <div className='justify-self-start'>
+      <div className='justify-self-start'>
+        {showPrevious && (
           <SmartLink
             href={{
               pathname:
@@ -38,18 +34,20 @@ const PaginationSimple = ({ page, totalPage, sortMode }) => {
             }}
             rel='prev'
             aria-label={`上一页，第 ${currentPage - 1} 页`}
-            className='inline-flex h-11 w-11 items-center justify-center rounded-full bg-indigo-700 text-white transition-colors hover:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300'
+            className='ios-glass-pill inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm text-slate-100 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300/45 hover:text-amber-200 active:scale-[0.97]'
           >
-            <i
-              aria-hidden='true'
-              className='fas fa-angle-left text-2xl leading-none'
-            />
+            <i aria-hidden='true' className='fas fa-angle-left text-base' />
+            <span className='hidden sm:inline'>上一页</span>
           </SmartLink>
-        </div>
-      )}
+        )}
+      </div>
 
-      {showNext && (
-        <div className='col-start-2 justify-self-end'>
+      <div className='justify-self-center text-xs font-medium text-slate-400'>
+        {currentPage} / {totalPage}
+      </div>
+
+      <div className='justify-self-end'>
+        {showNext && (
           <SmartLink
             href={{
               pathname: `${pagePrefix}/page/${currentPage + 1}`,
@@ -58,15 +56,13 @@ const PaginationSimple = ({ page, totalPage, sortMode }) => {
             }}
             rel='next'
             aria-label={`下一页，第 ${currentPage + 1} 页`}
-            className='inline-flex h-11 w-11 items-center justify-center rounded-full bg-indigo-700 text-white transition-colors hover:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300'
+            className='ios-glass-pill inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm text-slate-100 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300/45 hover:text-amber-200 active:scale-[0.97]'
           >
-            <i
-              aria-hidden='true'
-              className='fas fa-angle-right text-2xl leading-none'
-            />
+            <span className='hidden sm:inline'>下一页</span>
+            <i aria-hidden='true' className='fas fa-angle-right text-base' />
           </SmartLink>
-        </div>
-      )}
+        )}
+      </div>
     </nav>
   )
 }

@@ -29,7 +29,7 @@ export default async function handler(req, res) {
     }
     res.setHeader('Content-Type', url.hostname === 'api.github.com' ? 'application/json' : /\.png$/.test(url.pathname) ? 'image/png' : 'application/octet-stream')
     res.setHeader('X-Content-Type-Options', 'nosniff')
-    res.setHeader('Cache-Control', 'public, max-age=86400')
+    res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800, max-age=3600')
     return res.send(Buffer.concat(chunks))
   } catch { return res.status(502).json({ error: 'Model resource unavailable.' }) }
 }
