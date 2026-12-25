@@ -148,18 +148,18 @@ export default function ShimejiPet({ isArticlePage = false }) {
           return code.charAt(0).toUpperCase() + code.slice(1)
         }
 
-        const GITHUB_API =
-          'https://api.github.com/repos/isHarryh/Ark-Models/contents/models'
+        const MODELS_DATA_URL =
+          'https://raw.githubusercontent.com/isHarryh/Ark-Models/refs/heads/main/models_data.json'
         const RAW_BASE =
           'https://raw.githubusercontent.com/isHarryh/Ark-Models/refs/heads/main/models/'
-        const CACHE_KEY = 'shimeji-remote-v2'
-        const CACHE_TS_KEY = 'shimeji-remote-ts-v2'
+        const CACHE_KEY = 'shimeji-remote-v3'
+        const CACHE_TS_KEY = 'shimeji-remote-ts-v3'
         const CACHE_TTL = 3600000
 
         let remoteLoaded = false
         let remoteLoadingPromise = null
 
-        // 按需懒加载 GitHub 远程模型列表，避免每次首屏访问都打 GitHub API
+        // 按需懒加载官方 models_data.json（含精确文件名、官方中文名与皮肤名，无 GitHub API 限流）
         async function ensureRemoteModels() {
           if (remoteLoaded) return
           if (remoteLoadingPromise) return remoteLoadingPromise
@@ -175,22 +175,47 @@ export default function ShimejiPet({ isArticlePage = false }) {
               ) {
                 remoteModels = JSON.parse(cached)
               } else {
-                const resp = await sfetch(GITHUB_API)
+                const resp = await sfetch(MODELS_DATA_URL)
                 if (resp.ok) {
-                  const dirs = await resp.json()
-                  remoteModels = dirs
-                    .filter(d => d.type === 'dir')
-                    .map(d => ({
-                      id: 'char_' + d.name,
-                      name: modelDisplayName(d.name),
-                      skeleton: `build_char_${d.name}.skel`,
-                      atlas: `build_char_${d.name}.atlas`,
-                      texture: `build_char_${d.name}.png`,
-                      resourcePath: RAW_BASE + encodeURIComponent(d.name) + '/',
-                      source: 'remote'
-                    }))
-                  sessionStorage.setItem(CACHE_KEY, JSON.stringify(remoteModels))
-                  sessionStorage.setItem(CACHE_TS_KEY, String(Date.now()))
+                  const json = await resp.json()
+                  const dataMap = json?.data || json || {}
+                  remoteModels = Object.entries(dataMap)
+                    .filter(([, entry]) => {
+                      const al = entry?.assetList
+                      return (
+                        entry?.type === 'Operator' &&
+                        al &&
+                        typeof al['.skel'] === 'string' &&
+                        typeof al['.atlas'] === 'string' &&
+                        typeof al['.png'] === 'string'
+                      )
+                    })
+                    .map(([dirName, entry]) => {
+                      const al = entry.assetList
+                      const baseName = entry.name || modelDisplayName(dirName)
+                      const skin =
+                        entry.skinGroupName &&
+                        entry.skinGroupName !== '默认服装'
+                          ? ` · ${entry.skinGroupName}`
+                          : ''
+                      return {
+                        id: 'char_' + dirName,
+                        name: `${baseName}${skin}`,
+                        skeleton: al['.skel'],
+                        atlas: al['.atlas'],
+                        texture: al['.png'],
+                        resourcePath:
+                          RAW_BASE + encodeURIComponent(dirName) + '/',
+                        source: 'remote'
+                      }
+                    })
+                  try {
+                    sessionStorage.setItem(
+                      CACHE_KEY,
+                      JSON.stringify(remoteModels)
+                    )
+                    sessionStorage.setItem(CACHE_TS_KEY, String(Date.now()))
+                  } catch {}
                 }
               }
               if (remoteModels) {

@@ -41,12 +41,12 @@ const LOCAL_MODELS = [
     source: 'remote'
   },
   {
-    id: 'char_278_orchid',
+    id: 'char_286_cast3',
     name: 'Castle-3',
-    skeleton: 'build_char_278_orchid.skel',
-    atlas: 'build_char_278_orchid.atlas',
-    texture: 'build_char_278_orchid.png',
-    resourcePath: 'https://raw.githubusercontent.com/isHarryh/Ark-Models/refs/heads/main/models/278_orchid/',
+    skeleton: 'build_char_286_cast3.skel',
+    atlas: 'build_char_286_cast3.atlas',
+    texture: 'build_char_286_cast3.png',
+    resourcePath: 'https://raw.githubusercontent.com/isHarryh/Ark-Models/refs/heads/main/models/286_cast3/',
     source: 'remote'
   },
   {
