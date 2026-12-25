@@ -31,6 +31,7 @@ import ReadingHome from './components/ReadingHome'
 import RightFloatButtons from './components/RightFloatButtons'
 import SearchNave from './components/SearchNav'
 import TagItemMiddle from './components/TagItemMiddle'
+import TopReadingProgress from './components/TopReadingProgress'
 import CONFIG from './config'
 import { Style } from './style'
 
@@ -108,6 +109,9 @@ const LayoutBase = props => {
         <AmbientField interactive={true} />
 
         <div className='relative z-10 min-h-screen flex flex-col justify-between w-full'>
+          {/* 文章页顶部 2px 琥珀阅读进度条（移动端/桌面端通用） */}
+          {post && !fullWidth && <TopReadingProgress />}
+
           {/* 顶部导航栏 */}
           <Header {...props} />
 
@@ -228,19 +232,17 @@ const LayoutSearch = props => {
 const LayoutArchive = props => {
   const { archivePosts } = props
   return (
-    <>
-      <Card className='w-full mt-8'>
-        <div className='mb-10 pb-20 bg-white md:p-12 p-3 min-h-full dark:bg-hexo-black-gray'>
-          {Object.keys(archivePosts).map(archiveTitle => (
-            <BlogPostArchive
-              key={archiveTitle}
-              posts={archivePosts[archiveTitle]}
-              archiveTitle={archiveTitle}
-            />
-          ))}
-        </div>
-      </Card>
-    </>
+    <div id='inner-wrapper' className='mx-auto w-full max-w-4xl px-3'>
+      <div className='ios-glass mt-4 mb-10 rounded-3xl p-6 md:p-10'>
+        {Object.keys(archivePosts).map(archiveTitle => (
+          <BlogPostArchive
+            key={archiveTitle}
+            posts={archivePosts[archiveTitle]}
+            archiveTitle={archiveTitle}
+          />
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -387,23 +389,31 @@ const LayoutCategoryIndex = props => {
   const { categoryOptions } = props
 
   return (
-    <div id='inner-wrapper' className='w-full'>
-      <div className='drop-shadow-xl mt-8 rounded-md mx-3 px-5 lg:border lg:rounded-xl lg:px-2 lg:py-4 bg-white dark:bg-hexo-black-gray  dark:border-black dark:text-gray-300'>
-        <div className='flex justify-center flex-wrap'>
-          {categoryOptions?.map(e => {
-            return (
-              <SmartLink
-                key={e.name}
-                href={`/category/${e.name}`}
-                passHref
-                legacyBehavior
-              >
-                <div className='duration-300 text-md whitespace-nowrap dark:hover:text-white px-5 cursor-pointer py-2 hover:text-indigo-400'>
-                  <i className={'mr-4 fas fa-folder'} /> {e.name}({e.count})
-                </div>
-              </SmartLink>
-            )
-          })}
+    <div id='inner-wrapper' className='mx-auto w-full max-w-4xl px-3'>
+      <div className='ios-glass mt-4 mb-10 rounded-3xl p-6 md:p-10'>
+        <h1 className='font-display mb-6 text-center text-2xl font-bold text-white'>
+          <i aria-hidden='true' className='fas fa-folder-open mr-2 text-amber-300' />
+          全部分类
+        </h1>
+        <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3'>
+          {categoryOptions?.map(e => (
+            <SmartLink
+              key={e.name}
+              href={`/category/${encodeURIComponent(e.name)}`}
+              className='group flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-sm font-medium text-slate-200 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300/45 hover:bg-amber-400/10 hover:text-amber-200'
+            >
+              <span className='flex items-center gap-2.5 truncate'>
+                <i
+                  aria-hidden='true'
+                  className='fas fa-folder text-amber-300/80 transition-transform group-hover:scale-110'
+                />
+                <span className='truncate'>{e.name}</span>
+              </span>
+              <span className='rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-xs text-slate-400 group-hover:text-amber-200'>
+                {e.count}
+              </span>
+            </SmartLink>
+          ))}
         </div>
       </div>
     </div>
@@ -419,23 +429,20 @@ const LayoutTagIndex = props => {
   const { tagOptions } = props
   const { locale } = useGlobal()
   return (
-    <div id='inner-wrapper' className='w-full drop-shadow-xl'>
-      <div className='mt-8 rounded-md mx-3 px-5 lg:border lg:rounded-xl lg:px-2 lg:py-4 bg-white dark:bg-hexo-black-gray dark:border-black'>
-        <div className='dark:text-gray-200 py-5 text-center  text-2xl'>
-          <i className='fas fa-tags' /> {locale.COMMON.TAGS}
-        </div>
+    <div id='inner-wrapper' className='mx-auto w-full max-w-4xl px-3'>
+      <div className='ios-glass mt-4 mb-10 rounded-3xl p-6 md:p-10'>
+        <h1 className='font-display mb-6 text-center text-2xl font-bold text-white'>
+          <i aria-hidden='true' className='fas fa-tags mr-2 text-amber-300' />
+          {locale.COMMON.TAGS}
+        </h1>
 
         <div
           id='tags-list'
-          className='duration-200 flex flex-wrap justify-center pb-12'
+          className='flex flex-wrap justify-center gap-1 pb-2'
         >
-          {tagOptions.map(tag => {
-            return (
-              <div key={tag.name} className='p-2'>
-                <TagItemMiddle key={tag.name} tag={tag} />
-              </div>
-            )
-          })}
+          {tagOptions.map(tag => (
+            <TagItemMiddle key={tag.name} tag={tag} />
+          ))}
         </div>
       </div>
     </div>

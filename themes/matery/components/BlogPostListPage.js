@@ -1,3 +1,4 @@
+import SmartLink from '@/components/SmartLink'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
 import { useRouter } from 'next/router'
@@ -19,7 +20,8 @@ const BlogPostListPage = ({
   posts = [],
   postCount,
   siteInfo,
-  allNavPages = []
+  allNavPages = [],
+  categoryOptions = []
 }) => {
   const { NOTION_CONFIG } = useGlobal()
   const router = useRouter()
@@ -59,7 +61,36 @@ const BlogPostListPage = ({
   return (
     <div id='posts-wrapper' className='w-full scroll-mt-24'>
       {isHomePostList ? (
-        <PostSortTabs value={sortMode} onChange={changeSortMode} />
+        <>
+          <PostSortTabs value={sortMode} onChange={changeSortMode} />
+          {categoryOptions?.length > 0 && (
+            <nav
+              aria-label='分类快捷筛选'
+              className='flex items-center gap-2 overflow-x-auto px-3 pt-2 pb-1 scroll-hidden'
+            >
+              <SmartLink
+                href='/'
+                className='shrink-0 rounded-full border border-amber-400/45 bg-amber-400/15 px-3.5 py-1 text-xs font-medium text-amber-200 transition-colors'
+              >
+                全部
+              </SmartLink>
+              {categoryOptions.map(cat => (
+                <SmartLink
+                  key={cat.name}
+                  href={`/category/${encodeURIComponent(cat.name)}`}
+                  className='shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 text-xs font-medium text-slate-300 transition-colors hover:border-amber-300/40 hover:bg-amber-400/10 hover:text-amber-200'
+                >
+                  <span>{cat.name}</span>
+                  {cat.count ? (
+                    <span className='ml-1 text-[11px] opacity-60'>
+                      {cat.count}
+                    </span>
+                  ) : null}
+                </SmartLink>
+              ))}
+            </nav>
+          )}
+        </>
       ) : (
         <div className='pt-6' />
       )}
