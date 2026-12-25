@@ -5,34 +5,22 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Progress from './Progress'
 
 /**
- * 目录导航组件
- * @param toc
- * @returns {JSX.Element}
- * @constructor
+ * Obsidian 风格右侧目录导航（纤细琥珀进度条 + 左侧竖线高亮，无刺眼绿色下划线）
  */
 const Catalog = ({ toc }) => {
   const { locale } = useGlobal()
-  // 监听滚动事件
-  useEffect(() => {
-    window.addEventListener('scroll', actionSectionScrollSpy, { passive: true })
-    actionSectionScrollSpy()
-    return () => {
-      window.removeEventListener('scroll', actionSectionScrollSpy)
-    }
-  }, [])
-
-  // 目录自动滚动
   const tRef = useRef(null)
   const tocIds = []
 
-  // 同步选中目录事件
   const [activeSection, setActiveSection] = useState(null)
-  const throttleMs = 200
+  const throttleMs = 150
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const actionSectionScrollSpy = useCallback(
     throttle(() => {
       const sections = document.getElementsByClassName('notion-h')
       let prevBBox = null
-      let currentSectionId = activeSection
+      let currentSectionId = null
       for (let i = 0; i < sections.length; ++i) {
         const section = sections[i]
         if (!section || !(section instanceof Element)) continue
@@ -42,56 +30,74 @@ const Catalog = ({ toc }) => {
         const bbox = section.getBoundingClientRect()
         const prevHeight = prevBBox ? bbox.top - prevBBox.bottom : 0
         const offset = Math.max(150, prevHeight / 4)
-        // GetBoundingClientRect returns values relative to viewport
         if (bbox.top - offset < 0) {
           currentSectionId = section.getAttribute('data-id')
           prevBBox = bbox
           continue
         }
-        // No need to continue loop, if last element has been detected
         break
       }
-      setActiveSection(currentSectionId)
-      const index = tocIds.indexOf(currentSectionId) || 0
-      tRef?.current?.scrollTo({ top: 28 * index, behavior: 'smooth' })
-    }, throttleMs)
+      if (currentSectionId) {
+        setActiveSection(currentSectionId)
+        const index = tocIds.indexOf(currentSectionId)
+        if (index >= 0) {
+          tRef?.current?.scrollTo({
+            top: Math.max(0, 32 * index - 80),
+            behavior: 'smooth'
+          })
+        }
+      }
+    }, throttleMs),
+    []
   )
 
-  // 无目录就直接返回空
+  useEffect(() => {
+    window.addEventListener('scroll', actionSectionScrollSpy, { passive: true })
+    actionSectionScrollSpy()
+    return () => {
+      window.removeEventListener('scroll', actionSectionScrollSpy)
+    }
+  }, [actionSectionScrollSpy])
+
   if (!toc || toc.length < 1) {
     return <></>
   }
 
   return (
-    <div className='px-3 '>
-      <div className='dark:text-white'>
-        <i className='mr-1 fas fa-stream' />
-        {locale.COMMON.TABLE_OF_CONTENTS}
+    <div className='px-1'>
+      <div className='flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300'>
+        <i className='fas fa-stream text-[11px] text-amber-300/90' />
+        <span>{locale.COMMON.TABLE_OF_CONTENTS}</span>
       </div>
-      <div className='w-full py-3'>
+
+      <div className='py-3'>
         <Progress />
       </div>
+
       <div
-        className='overflow-y-auto overscroll-none max-h-36 lg:max-h-[52vh] scroll-hidden'
-        ref={tRef}>
-        <nav className='h-full  text-black'>
+        className='max-h-40 overflow-y-auto overscroll-none pr-1 lg:max-h-[56vh] scroll-hidden'
+        ref={tRef}
+      >
+        <nav className='relative space-y-0.5 border-l border-white/[0.08]'>
           {toc.map(tocItem => {
             const id = uuidToId(tocItem.id)
             tocIds.push(id)
+            const isActive = activeSection === id
             return (
               <a
                 key={id}
                 href={`#${id}`}
-                className={`notion-table-of-contents-item duration-300 transform font-light dark:text-gray-200
-            notion-table-of-contents-item-indent-level-${tocItem.indentLevel} catalog-item `}>
-                <span
-                  style={{
-                    display: 'inline-block',
-                    marginLeft: tocItem.indentLevel * 16
-                  }}
-                  className={`truncate ${activeSection === id ? 'font-bold text-green-500 underline' : ''}`}>
-                  {tocItem.text}
-                </span>
+                title={tocItem.text}
+                style={{
+                  paddingLeft: `${12 + tocItem.indentLevel * 12}px`
+                }}
+                className={`-ml-px block truncate rounded-r-lg border-l-2 py-1.5 pr-2 text-xs leading-5 no-underline transition-all duration-200 ${
+                  isActive
+                    ? 'border-amber-400 bg-amber-400/10 font-medium text-amber-200'
+                    : 'border-transparent text-slate-400 hover:border-white/25 hover:bg-white/[0.04] hover:text-slate-100'
+                }`}
+              >
+                {tocItem.text}
               </a>
             )
           })}

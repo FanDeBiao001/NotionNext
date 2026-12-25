@@ -1,23 +1,20 @@
 import Catalog from './Catalog'
 
 /**
- * 文章右侧悬浮目录（适配 1280px+ 视口，不右溢出且不与右下角浮标重叠）
+ * 文章右侧悬浮目录（作为独立 Flex 右栏参与居中排布，避免左右大块失衡留白）
  */
 export default function CatalogWrapper({ post }) {
   if (post?.toc?.length > 0) {
     return (
-      <div
+      <aside
         id='toc-wrapper'
-        className='pointer-events-none absolute top-0 z-10 hidden h-full w-full xl:block lg:max-w-3xl 2xl:max-w-4xl'
+        aria-label='文章目录'
+        className='hidden xl:block w-64 shrink-0 self-stretch'
       >
-        <div className='relative h-full'>
-          <div className='pointer-events-auto float-right mt-4 h-full w-52 -mr-56 2xl:-mr-68 2xl:w-60'>
-            <div className='sticky top-24 ios-glass rounded-2xl p-3'>
-              <Catalog toc={post.toc} />
-            </div>
-          </div>
+        <div className='sticky top-24 ios-glass rounded-2xl p-4'>
+          <Catalog toc={post.toc} />
         </div>
-      </div>
+      </aside>
     )
   }
   return null

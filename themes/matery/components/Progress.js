@@ -2,9 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { isBrowser } from '@/lib/utils'
 
 /**
- * 顶部页面阅读进度条
- * @returns {JSX.Element}
- * @constructor
+ * 纤细琥珀光感阅读进度条
  */
 const Progress = ({ targetRef, showPercent = true }) => {
   const currentRef = targetRef?.current || targetRef
@@ -18,7 +16,8 @@ const Progress = ({ targetRef, showPercent = true }) => {
 
   const updateProgress = useCallback(() => {
     rafRef.current = null
-    const target = currentRef || (isBrowser && document.getElementById('article-wrapper'))
+    const target =
+      currentRef || (isBrowser && document.getElementById('article-wrapper'))
     if (target) {
       const clientHeight = target.clientHeight
       const scrollY = window.pageYOffset
@@ -37,13 +36,12 @@ const Progress = ({ targetRef, showPercent = true }) => {
   }, [currentRef])
 
   const scrollListener = useCallback(() => {
-    if (rafRef.current) {
-      return
-    }
+    if (rafRef.current) return
     rafRef.current = requestAnimationFrame(updateProgress)
   }, [updateProgress])
 
   useEffect(() => {
+    updateProgress()
     document.addEventListener('scroll', scrollListener, { passive: true })
     return () => {
       document.removeEventListener('scroll', scrollListener)
@@ -52,18 +50,21 @@ const Progress = ({ targetRef, showPercent = true }) => {
         rafRef.current = null
       }
     }
-  }, [scrollListener])
+  }, [scrollListener, updateProgress])
 
   return (
-    <div className="h-4 w-full shadow-2xl bg-gray-300 dark:bg-gray-700">
-      <div
-        className="h-4 bg-indigo-500 dark:bg-indigo-400 transition-all duration-200"
-        style={{ width: `${percent}%` }}
-      >
-        {showPercent && (
-          <div className="text-right text-white text-xs">{percent}%</div>
-        )}
+    <div className='flex items-center gap-2.5'>
+      <div className='h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.08]'>
+        <div
+          className='h-full rounded-full bg-gradient-to-r from-amber-500 via-amber-400 to-amber-300 shadow-[0_0_10px_rgba(245,183,73,0.45)] transition-[width] duration-150 ease-out'
+          style={{ width: `${percent}%` }}
+        />
       </div>
+      {showPercent && (
+        <span className='w-9 text-right font-mono text-[11px] font-medium tabular-nums text-amber-300/90'>
+          {percent}%
+        </span>
+      )}
     </div>
   )
 }

@@ -14,7 +14,7 @@ import SideBar from './SideBar'
 import TagGroups from './TagGroups'
 
 /**
- * 顶部悬浮 iOS 毛玻璃胶囊导航（Linkeo 方向感知自动隐藏 + 顶部靠近唤出）
+ * 顶部悬浮 iOS 毛玻璃胶囊导航（右侧统一对齐菜单与搜索 + Linkeo 方向感知自动隐藏 + ⌘K 唤起搜索）
  */
 const Header = props => {
   const { tags, currentTag, categories, currentCategory } = props
@@ -70,12 +70,22 @@ const Header = props => {
       }
     }
 
+    const onKeyDown = e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setHidden(false)
+        searchDrawer.current?.show()
+      }
+    }
+
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('keydown', onKeyDown)
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('keydown', onKeyDown)
       if (rafId) cancelAnimationFrame(rafId)
     }
   }, [router.asPath])
@@ -90,16 +100,16 @@ const Header = props => {
   const searchDrawerSlot = (
     <>
       {categories && (
-        <section className='mt-8'>
-          <div className='text-sm flex flex-nowrap justify-between font-normal px-2'>
-            <div className='text-slate-200'>
+        <section className='mt-6'>
+          <div className='text-xs flex flex-nowrap justify-between font-medium px-1 text-slate-400'>
+            <div className='text-slate-300'>
               <i className='mr-2 fas fa-th-list text-amber-300/80' />
               {locale.COMMON.CATEGORY}
             </div>
             <SmartLink
               href={'/category'}
               passHref
-              className='mb-3 text-slate-400 hover:text-amber-300 hover:underline cursor-pointer transition-colors'
+              className='mb-2 text-slate-400 hover:text-amber-300 hover:underline cursor-pointer transition-colors'
             >
               {locale.COMMON.MORE} <i className='fas fa-angle-double-right' />
             </SmartLink>
@@ -113,8 +123,8 @@ const Header = props => {
 
       {tags && (
         <section className='mt-4'>
-          <div className='text-sm py-2 px-2 flex flex-nowrap justify-between font-normal text-slate-200'>
-            <div className='text-slate-200'>
+          <div className='text-xs py-1.5 px-1 flex flex-nowrap justify-between font-medium text-slate-300'>
+            <div className='text-slate-300'>
               <i className='mr-2 fas fa-tag text-amber-300/80' />
               {locale.COMMON.TAGS}
             </div>
@@ -126,7 +136,7 @@ const Header = props => {
               {locale.COMMON.MORE} <i className='fas fa-angle-double-right' />
             </SmartLink>
           </div>
-          <div className='p-2'>
+          <div className='p-1'>
             <TagGroups tags={tags} currentTag={currentTag} />
           </div>
         </section>
@@ -134,12 +144,17 @@ const Header = props => {
     </>
   )
 
+  const searchablePosts =
+    props.allNavPages?.length > 0
+      ? props.allNavPages
+      : props.latestPosts || []
+
   return (
     <div id='top-nav'>
       <SearchDrawer
         cRef={searchDrawer}
         slot={searchDrawerSlot}
-        posts={props.latestPosts || []}
+        posts={searchablePosts}
       />
       {/* 悬浮 iOS 胶囊顶栏 */}
       <header
@@ -176,15 +191,15 @@ const Header = props => {
             <Logo {...props} />
           </div>
 
-          {/* 中间：桌面端导航菜单 */}
-          <div className='hidden lg:flex items-center'>
-            <MenuListTop {...props} />
-          </div>
-
-          {/* 右侧：搜索按钮 */}
-          <div className='flex items-center justify-end gap-1'>
+          {/* 右侧：导航菜单与搜索按钮统一靠右对齐 */}
+          <div className='ml-auto flex items-center justify-end gap-1.5 md:gap-2'>
+            <div className='hidden lg:flex items-center'>
+              <MenuListTop {...props} />
+            </div>
             {showSearchButton && (
-              <SearchButton onSearch={() => searchDrawer.current?.show()} />
+              <div className='flex items-center'>
+                <SearchButton onSearch={() => searchDrawer.current?.show()} />
+              </div>
             )}
           </div>
         </div>

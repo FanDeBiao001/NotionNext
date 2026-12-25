@@ -116,19 +116,19 @@ const LayoutBase = props => {
 
           <main
             id='wrapper'
-            className={`${siteConfig('MATERY_HOME_BANNER_ENABLE', null, CONFIG) ? '' : 'pt-20'} flex-1 w-full pt-0 pb-12 md:px-8 lg:px-16 xl:px-24 relative`}
+            className={`${siteConfig('MATERY_HOME_BANNER_ENABLE', null, CONFIG) ? '' : 'pt-20'} flex-1 w-full pt-0 pb-12 md:px-6 lg:px-10 xl:px-14 relative`}
           >
             {/* 嵌入区域 */}
             <div
               id='container-slot'
-              className={`w-full ${fullWidth ? '' : 'max-w-6xl'} ${post && ' lg:max-w-3xl 2xl:max-w-4xl '} px-3 mx-auto lg:flex lg:space-x-4 justify-center relative z-10`}
+              className={`w-full ${fullWidth ? '' : post ? 'max-w-7xl' : 'max-w-6xl'} px-3 mx-auto lg:flex lg:space-x-4 justify-center relative z-10`}
             >
               {containerSlot}
             </div>
 
             <div
               id='container-inner'
-              className={`w-full min-h-fit ${fullWidth ? '' : 'max-w-6xl'} mx-auto lg:flex lg:space-x-4 justify-center relative z-10`}
+              className={`w-full min-h-fit ${fullWidth ? '' : post ? 'max-w-7xl' : 'max-w-6xl'} mx-auto lg:flex lg:space-x-4 justify-center relative z-10`}
             >
               {children}
             </div>
@@ -272,39 +272,37 @@ const LayoutSlug = props => {
     }
   }, [post])
   return (
-    <>
+    <div
+      id='inner-wrapper'
+      className={`mx-auto flex w-full items-stretch justify-center gap-6 px-2 sm:px-3 ${
+        fullWidth ? '' : 'max-w-7xl'
+      }`}
+    >
+      {/* 主内容区（拓宽阅读栏至 920px，与右侧目录整体居中平衡留白） */}
       <div
-        id='inner-wrapper'
-        className={`w-full ${fullWidth ? '' : 'lg:max-w-3xl 2xl:max-w-4xl'}`}
+        className={`w-full min-w-0 flex-1 ${
+          fullWidth ? '' : 'max-w-[920px]'
+        }`}
       >
         {/* 文章主体 */}
         <div
-          className={`${fullWidth ? '' : '-mt-32'} transition-all duration-300 rounded-2xl mx-3 border border-slate-200/70 lg:py-4 bg-white/95 dark:bg-slate-900/95 dark:border-white/10 shadow-xl shadow-black/10`}
+          className={`${fullWidth ? '' : '-mt-32'} ios-glass rounded-3xl transition-all duration-300 lg:py-6`}
         >
           {lock && <ArticleLock validPassword={validPassword} />}
 
           {!lock && post && (
-            <div className='overflow-x-auto md:w-full px-3 '>
+            <div className='overflow-x-auto md:w-full px-4 sm:px-6 lg:px-10'>
               {/* 文章信息 */}
               {post?.type && post?.type === 'Post' && (
-                <>
-                  <div
-                    data-wow-delay='.2s'
-                    className='wow fadeInUp px-2 md:px-10'
-                  >
-                    <ArticleInfo post={post} />
-                  </div>
-                  <hr />
-                </>
+                <div className='pt-4 pb-1'>
+                  <ArticleInfo post={post} />
+                </div>
               )}
 
-              <div className='lg:px-10 subpixel-antialiased'>
+              <div className='subpixel-antialiased'>
                 <article id='article-wrapper'>
                   {/* Notion文章主体 */}
-                  <section
-                    data-wow-delay='.1s'
-                    className={`wow fadeInUp justify-center mx-auto ${fullWidth ? '' : 'max-w-2xl lg:max-w-full'}`}
-                  >
+                  <section className='mx-auto w-full justify-center'>
                     <WWAds orientation='horizontal' />
                     {post && <NotionPage post={post} />}
                     <AdSlot />
@@ -317,12 +315,12 @@ const LayoutSlug = props => {
                   {post?.type === 'Post' && <ArticleCopyright {...props} />}
                 </article>
 
-                <hr className='border-dashed' />
+                <hr className='my-6 border-white/10 border-dashed' />
 
                 {/* 评论互动 */}
-                <div className='px-3'>
+                <div>
                   <WWAds orientation='horizontal' />
-                  <div className='matery-comment-shell mx-2 md:mx-4 my-8 px-4 md:px-7 py-6'>
+                  <div className='matery-comment-shell my-6 px-4 md:px-7 py-6'>
                     <Comment frontMatter={post} />
                   </div>
                 </div>
@@ -336,11 +334,11 @@ const LayoutSlug = props => {
 
         {/* 底部公告 */}
         <Announcement {...props} />
-
-        {/* 右侧文章目录 */}
-        <CatalogWrapper post={post} />
       </div>
-    </>
+
+      {/* 右侧文章目录 */}
+      {!fullWidth && <CatalogWrapper post={post} />}
+    </div>
   )
 }
 
