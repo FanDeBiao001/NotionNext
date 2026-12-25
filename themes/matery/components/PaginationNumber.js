@@ -20,37 +20,40 @@ const PaginationNumber = ({ page, totalPage }) => {
 
   return (
     <div className="mt-10 mb-5  flex justify-center items-end font-medium text-black duration-500 dark:text-gray-300 py-3 space-x-2">
-        {/* 上一页 */}
+      {/* 上一页 */}
+      {currentPage > 1 && (
         <SmartLink
           href={{
-            pathname: currentPage === 2
-              ? `${pagePrefix}/`
-              : `${pagePrefix}/page/${currentPage - 1}`,
+            pathname:
+              currentPage === 2
+                ? `${pagePrefix}/`
+                : `${pagePrefix}/page/${currentPage - 1}`,
             query: router.query.s ? { s: router.query.s } : {},
             hash: 'posts-wrapper'
           }}
-          rel="prev"
-          className={`${currentPage === 1 ? 'invisible' : 'block'} pb-0.5 border-white dark:border-indigo-700 hover:border-indigo-400 dark:hover:border-indigo-400 w-6 text-center cursor-pointer duration-200  hover:font-bold`}>
-
-          <i className="fas fa-angle-left" />
-
+          rel='prev'
+          className='block pb-0.5 border-white dark:border-indigo-700 hover:border-indigo-400 dark:hover:border-indigo-400 w-6 text-center cursor-pointer duration-200 hover:font-bold'
+        >
+          <i className='fas fa-angle-left' />
         </SmartLink>
+      )}
 
-        {pages}
+      {pages}
 
-        {/* 下一页 */}
+      {/* 下一页 */}
+      {showNext && (
         <SmartLink
           href={{
             pathname: `${pagePrefix}/page/${currentPage + 1}`,
             query: router.query.s ? { s: router.query.s } : {},
             hash: 'posts-wrapper'
           }}
-          rel="next"
-          className={`${+showNext ? 'block' : 'invisible'} pb-0.5 border-b border-indigo-300 dark:border-indigo-700 hover:border-indigo-400 dark:hover:border-indigo-400 w-6 text-center cursor-pointer duration-500  hover:font-bold`}>
-
-          <i className="fas fa-angle-right" />
-
+          rel='next'
+          className='block pb-0.5 border-b border-indigo-300 dark:border-indigo-700 hover:border-indigo-400 dark:hover:border-indigo-400 w-6 text-center cursor-pointer duration-500 hover:font-bold'
+        >
+          <i className='fas fa-angle-right' />
         </SmartLink>
+      )}
     </div>
   )
 }

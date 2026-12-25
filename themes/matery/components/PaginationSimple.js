@@ -6,9 +6,13 @@ import { useRouter } from 'next/router'
  */
 const PaginationSimple = ({ page, totalPage, sortMode }) => {
   const router = useRouter()
-  const currentPage = +page
+  const currentPage = Number(page) || 1
+  const total = Number(totalPage) || 1
   const showPrevious = currentPage > 1
-  const showNext = currentPage < totalPage
+  const showNext = currentPage < total
+  if (total <= 1 || (!showPrevious && !showNext)) {
+    return null
+  }
   const pagePrefix = router.asPath
     .split(/[?#]/)[0]
     .replace(/\/page\/[1-9]\d*/, '')
@@ -43,7 +47,7 @@ const PaginationSimple = ({ page, totalPage, sortMode }) => {
       </div>
 
       <div className='justify-self-center text-xs font-medium text-slate-400'>
-        {currentPage} / {totalPage}
+        {currentPage} / {total}
       </div>
 
       <div className='justify-self-end'>

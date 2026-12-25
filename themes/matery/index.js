@@ -116,7 +116,7 @@ const LayoutBase = props => {
 
           <main
             id='wrapper'
-            className={`${siteConfig('MATERY_HOME_BANNER_ENABLE', null, CONFIG) ? '' : 'pt-20'} flex-1 w-full pt-0 pb-12 md:px-6 lg:px-10 xl:px-14 relative`}
+            className={`${headerSlot ? '' : 'pt-20 md:pt-24'} flex-1 w-full pb-12 md:px-6 lg:px-10 xl:px-14 relative`}
           >
             {/* 嵌入区域 */}
             <div

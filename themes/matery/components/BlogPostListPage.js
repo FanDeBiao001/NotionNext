@@ -25,18 +25,24 @@ const BlogPostListPage = ({
   const router = useRouter()
   const postListRef = useRef(null)
   const { sortMode, changeSortMode } = usePostSort(postListRef)
-  const POSTS_PER_PAGE = siteConfig('POSTS_PER_PAGE', null, NOTION_CONFIG)
-  const totalPage = Math.ceil(postCount / POSTS_PER_PAGE)
-  const showPagination = totalPage > 1
+  const POSTS_PER_PAGE =
+    Number(siteConfig('POSTS_PER_PAGE', 12, NOTION_CONFIG)) || 12
+  const currentPage = Number(page) || 1
   const isHomePostList =
     router.pathname === '/' || router.pathname === '/page/[page]'
+  const effectivePostCount =
+    isHomePostList && sortMode === POST_SORT_LATEST && allNavPages.length > 0
+      ? allNavPages.length
+      : Number(postCount) || posts.length
+  const totalPage = Math.max(1, Math.ceil(effectivePostCount / POSTS_PER_PAGE))
+  const showPagination = totalPage > 1
   const detailedPosts = new Map(
     posts.map(post => [post.href || post.slug, post])
   )
   const sortedPosts =
     isHomePostList && sortMode === POST_SORT_LATEST
       ? sortPostsByPublishDate(allNavPages.length > 0 ? allNavPages : posts)
-          .slice(POSTS_PER_PAGE * (page - 1), POSTS_PER_PAGE * page)
+          .slice(POSTS_PER_PAGE * (currentPage - 1), POSTS_PER_PAGE * currentPage)
           .map(post => ({
             ...post,
             ...(detailedPosts.get(post.href || post.slug) || {})
@@ -44,9 +50,9 @@ const BlogPostListPage = ({
       : posts
 
   const enableFeaturedFirst =
-    isHomePostList && Number(page) === 1 && sortedPosts.length >= 3
+    isHomePostList && currentPage === 1 && sortedPosts.length >= 3
 
-  if (!sortedPosts || sortedPosts.length === 0 || page > totalPage) {
+  if (!sortedPosts || sortedPosts.length === 0 || currentPage > totalPage) {
     return <BlogPostListEmpty />
   }
 
