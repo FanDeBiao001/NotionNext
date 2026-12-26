@@ -399,6 +399,21 @@ const Style = () => {
         }
       }
 
+      /* 公告栏强制高对比度亮色文字（覆盖 react-notion-x 默认深色字变量） */
+      #theme-matery #announcement-content,
+      #theme-matery #announcement-content .notion,
+      #theme-matery #announcement-content .notion-text,
+      #theme-matery #announcement-content .notion-page,
+      #theme-matery #announcement-content p,
+      #theme-matery #announcement-content span {
+        color: #f4f4f6 !important;
+      }
+
+      #theme-matery #announcement-content b,
+      #theme-matery #announcement-content strong {
+        color: #ffffff !important;
+      }
+
       /* 封面渐变遮罩 */
       #theme-matery .header-cover::before {
         content: '';

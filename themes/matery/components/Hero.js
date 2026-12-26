@@ -156,16 +156,10 @@ const Hero = props => {
         ref={contentRef}
         className='mx-auto flex max-w-4xl flex-col items-center text-center will-change-transform'
       >
-        {/* 顶部状态胶囊 */}
-        <div className='obsidian-enter mb-6 inline-flex items-center gap-2 rounded-full ios-glass-pill px-4 py-1.5 text-xs font-medium text-slate-300'>
-          <span className='h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(245,183,73,0.85)]' />
-          <span>{siteConfig('AUTHOR')} · 个人技术与生活手记</span>
-        </div>
-
         {/* 展示级主标题（支持桌面端鼠标磁力排斥） */}
         <h1
           ref={titleRef}
-          className='obsidian-enter-delay-1 font-display cursor-default select-none text-4xl font-extrabold leading-[1.08] text-white sm:text-5xl md:text-7xl'
+          className='obsidian-enter font-display cursor-default select-none text-4xl font-extrabold leading-[1.08] text-white sm:text-5xl md:text-7xl'
         >
           {titleChars.map((ch, i) => (
             <span
