@@ -2,14 +2,9 @@ import Catalog from './Catalog'
 import { useImperativeHandle, useState } from 'react'
 
 /**
- * 目录抽屉栏
- * @param toc
- * @param post
- * @returns {JSX.Element}
- * @constructor
+ * 移动端目录抽屉栏（Obsidian iOS 毛玻璃）
  */
 const TocDrawer = ({ post, cRef }) => {
-  // 暴露给父组件 通过cRef.current.handleMenuClick 调用
   useImperativeHandle(cRef, () => {
     return {
       handleSwitchVisible: () => switchVisible()
@@ -17,26 +12,27 @@ const TocDrawer = ({ post, cRef }) => {
   })
   const [showDrawer, switchShowDrawer] = useState(false)
   const switchVisible = () => {
-    switchShowDrawer(!showDrawer)
+    switchShowDrawer(prev => !prev)
   }
-  return <>
-    <div className='fixed top-0 right-0 z-40 '>
-      {/* 侧边菜单 */}
-      <div
-        className={(showDrawer ? 'animate__slideInRight ' : ' -mr-72 animate__slideOutRight') +
-        ' shadow-card animate__animated animate__faster' +
-        ' w-60 duration-200 fixed right-12 bottom-12 rounded py-2 bg-white dark:bg-gray-600'}>
-          {post && <>
-           <div className='dark:text-gray-400 text-gray-600'>
-             <Catalog toc={post.toc}/>
-           </div>
-          </>
-          }
+  return (
+    <>
+      <div className='fixed top-0 right-0 z-40'>
+        <div
+          className={`ios-glass fixed right-4 bottom-20 w-64 rounded-2xl p-3 text-slate-200 transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            showDrawer
+              ? 'visible translate-x-0 opacity-100 pointer-events-auto'
+              : 'invisible translate-x-6 opacity-0 pointer-events-none'
+          }`}
+        >
+          {post && <Catalog toc={post.toc} />}
+        </div>
       </div>
-    </div>
-    {/* 背景蒙版 */}
-    <div id='right-drawer-background' className={(showDrawer ? 'block' : 'hidden') + ' fixed top-0 left-0 z-30 w-full h-full'}
-         onClick={switchVisible} />
-  </>
+      <div
+        id='right-drawer-background'
+        className={`${showDrawer ? 'block' : 'hidden'} fixed inset-0 z-30 bg-black/40 backdrop-blur-[2px]`}
+        onClick={switchVisible}
+      />
+    </>
+  )
 }
 export default TocDrawer

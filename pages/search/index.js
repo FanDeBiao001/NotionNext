@@ -47,20 +47,21 @@ export default function Search({
         }}
         className='flex flex-wrap gap-3'
       >
-        <label className='flex-1 min-w-48'>
+        <label className='flex-1 min-w-48 text-sm text-slate-300'>
           关键词
           <input
             type='search'
             value={query}
             maxLength={200}
+            placeholder='输入关键词搜索标题、摘要与正文...'
             onChange={e => {
               setInput(e.target.value)
               setLimit(20)
             }}
-            className='mt-2 block w-full rounded border p-3 text-black'
+            className='mt-2 block w-full rounded-xl border border-white/15 bg-slate-950/75 px-4 py-3 text-slate-100 placeholder:text-slate-400 focus:border-amber-400/60 focus:outline-none'
           />
         </label>
-        <label>
+        <label className='text-sm text-slate-300'>
           分类
           <select
             value={category}
@@ -68,15 +69,19 @@ export default function Search({
               setCategory(e.target.value)
               setLimit(20)
             }}
-            className='mt-2 block rounded border p-3 text-black'
+            className='mt-2 block rounded-xl border border-white/15 bg-slate-950/75 px-4 py-3 text-slate-100 focus:border-amber-400/60 focus:outline-none'
           >
-            <option value=''>全部分类</option>
+            <option value='' className='bg-slate-900 text-slate-100'>
+              全部分类
+            </option>
             {categories.map(name => (
-              <option key={name}>{name}</option>
+              <option key={name} className='bg-slate-900 text-slate-100'>
+                {name}
+              </option>
             ))}
           </select>
         </label>
-        <button className='self-end rounded bg-indigo-700 px-5 py-3 text-white'>
+        <button className='self-end rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-6 py-3 font-semibold text-[#121214] shadow-sm transition hover:brightness-105'>
           搜索
         </button>
       </form>

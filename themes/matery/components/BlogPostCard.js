@@ -26,7 +26,10 @@ const BlogPostCard = ({
   post,
   showSummary,
   siteInfo,
-  featured = false
+  featured = false,
+  onCategorySelect,
+  onTagSelect,
+  activeTag
 }) => {
   const [coverReady, setCoverReady] = useState(false)
   const showPreview =
@@ -178,8 +181,15 @@ const BlogPostCard = ({
 
             {post.category && (
               <SmartLink
-                href={`/category/${post.category}`}
+                href={`/category/${encodeURIComponent(post.category)}`}
                 passHref
+                onClick={e => {
+                  if (!onCategorySelect) return
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                  e.preventDefault()
+                  e.stopPropagation()
+                  onCategorySelect(post.category)
+                }}
                 className='max-w-[45%] truncate transition-colors hover:text-amber-300'
               >
                 <i className='far fa-folder mr-1 text-[11px] opacity-80' />
@@ -188,11 +198,16 @@ const BlogPostCard = ({
             )}
           </div>
 
-          {/* 标签行（z-20 保证标签独立可点击） */}
+          {/* 标签行（z-20 保证标签独立可点击；首页支持原位筛选不跳页） */}
           {visibleTags.length > 0 && (
             <div className='relative z-20 mt-2.5 flex flex-wrap items-center gap-1.5'>
               {visibleTags.map(tag => (
-                <TagItemMini key={tag.name} tag={tag} />
+                <TagItemMini
+                  key={tag.name}
+                  tag={tag}
+                  selected={Boolean(activeTag && activeTag === tag.name)}
+                  onSelect={onTagSelect}
+                />
               ))}
               {hiddenTagCount > 0 && (
                 <span className='inline-flex h-5 items-center rounded-full border border-white/10 bg-white/[0.04] px-2 text-[11px] text-slate-400'>

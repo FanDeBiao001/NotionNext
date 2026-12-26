@@ -2,11 +2,7 @@ import { useGlobal } from '@/lib/global'
 import { useEffect, useRef } from 'react'
 
 /**
- * 加密文章校验组件
- * @param {password, validPassword} props
- * @param password 正确的密码
- * @param validPassword(bool) 回调函数，校验正确回调入参为true
- * @returns
+ * 加密文章校验组件（Obsidian iOS 毛玻璃风格）
  */
 export const ArticleLock = props => {
   const { validPassword } = props
@@ -17,22 +13,26 @@ export const ArticleLock = props => {
       const tips = document.getElementById('tips')
       if (tips) {
         tips.innerHTML = ''
-        tips.innerHTML = `<div class='text-red-500 animate__shakeX animate__animated'>${locale.COMMON.PASSWORD_ERROR}</div>`
+        tips.innerHTML = `<div class='text-rose-300 text-xs mt-2'>${locale.COMMON.PASSWORD_ERROR}</div>`
       }
     }
   }
 
   const passwordInputRef = useRef(null)
   useEffect(() => {
-    // 选中密码输入框并将其聚焦
-    passwordInputRef.current.focus()
+    passwordInputRef.current?.focus()
   }, [])
 
   return (
-    <div id='article-wrapper' className='w-full flex justify-center items-center h-96 '>
-      <div className='text-center space-y-3 dark:text-gray-300 text-black'>
-        <div className='font-bold'>{locale.COMMON.ARTICLE_LOCK_TIPS}</div>
-        <div className='flex mx-4'>
+    <div
+      id='article-wrapper'
+      className='flex h-96 w-full items-center justify-center px-4'
+    >
+      <div className='w-full max-w-md space-y-4 text-center text-slate-200'>
+        <div className='font-display text-base font-bold text-white'>
+          {locale.COMMON.ARTICLE_LOCK_TIPS}
+        </div>
+        <div className='flex overflow-hidden rounded-full border border-white/15 bg-[#0c0e14]/75 p-1 focus-within:border-amber-400/60'>
           <input
             id='password'
             type='password'
@@ -42,14 +42,17 @@ export const ArticleLock = props => {
               }
             }}
             ref={passwordInputRef}
-            className='outline-none flex-1 min-w-0 text-sm pl-5 rounded-l transition focus:shadow-lg font-light leading-10 bg-gray-100 dark:bg-gray-500'
+            placeholder='请输入访问密码...'
+            className='min-w-0 flex-1 bg-transparent px-4 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none'
           />
-          <div
+          <button
+            type='button'
             onClick={submitPassword}
-            className='flex items-center justify-center whitespace-nowrap cursor-pointer px-4 leading-10 bg-indigo-500 hover:bg-indigo-400 text-white rounded-r duration-300 select-none'>
-            <i className='duration-200 cursor-pointer fas fa-key' />
-            <span className='ml-1'>{locale.COMMON.SUBMIT}</span>
-          </div>
+            className='inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 px-5 py-2 text-xs font-semibold text-[#121214] transition-all hover:brightness-105'
+          >
+            <i aria-hidden='true' className='fas fa-key text-[11px]' />
+            <span>{locale.COMMON.SUBMIT}</span>
+          </button>
         </div>
         <div id='tips' />
       </div>

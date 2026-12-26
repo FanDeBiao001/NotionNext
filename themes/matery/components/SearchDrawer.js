@@ -8,14 +8,23 @@ import {
 } from '@/lib/content/searchHistory'
 
 /**
- * Spotlight 风格即时搜索弹窗（无需跳转页面即可实时过滤文章，支持键盘 ↑↓ Enter 与 ⌘K）
+ * Spotlight 风格即时搜索弹窗
+ * - 输入关键词、点击历史、点击分类/标签均在弹窗内即时筛选出结果，不跳页
+ * - 支持键盘 ↑↓ Enter 直达文章与 ⌘K 呼出
  */
-const SearchDrawer = ({ cRef, slot, posts = [] }) => {
+const SearchDrawer = ({
+  cRef,
+  posts = [],
+  categories = [],
+  tags = []
+}) => {
   const inputRef = useRef(null)
   const dialogRef = useRef(null)
   const triggerRef = useRef(null)
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState('')
+  const [selectedTag, setSelectedTag] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const [history, setHistory] = useState([])
   const [message, setMessage] = useState('')
@@ -41,12 +50,26 @@ const SearchDrawer = ({ cRef, slot, posts = [] }) => {
   )
 
   const trimmedQuery = query.trim()
+  const hasFilter = Boolean(trimmedQuery || selectedCategory || selectedTag)
 
   const liveResults = useMemo(() => {
-    if (!trimmedQuery) return []
-    const terms = trimmedQuery.toLowerCase().split(/\s+/).filter(Boolean)
+    if (!hasFilter) return []
+    const terms = trimmedQuery
+      ? trimmedQuery.toLowerCase().split(/\s+/).filter(Boolean)
+      : []
     return publishedPosts
       .filter(post => {
+        if (selectedCategory && post.category !== selectedCategory) return false
+        if (
+          selectedTag &&
+          !(
+            post.tags?.includes(selectedTag) ||
+            post.tagItems?.some(t => t.name === selectedTag)
+          )
+        ) {
+          return false
+        }
+        if (terms.length === 0) return true
         const haystack = [
           post.title,
           post.summary,
@@ -59,12 +82,12 @@ const SearchDrawer = ({ cRef, slot, posts = [] }) => {
           .toLowerCase()
         return terms.every(t => haystack.includes(t))
       })
-      .slice(0, 8)
-  }, [publishedPosts, trimmedQuery])
+      .slice(0, 10)
+  }, [publishedPosts, hasFilter, trimmedQuery, selectedCategory, selectedTag])
 
   useEffect(() => {
     setActiveIndex(0)
-  }, [trimmedQuery])
+  }, [trimmedQuery, selectedCategory, selectedTag])
 
   useImperativeHandle(cRef, () => ({
     show: () => {
@@ -83,7 +106,7 @@ const SearchDrawer = ({ cRef, slot, posts = [] }) => {
         setIsOpen(false)
         return
       }
-      if (trimmedQuery && liveResults.length > 0) {
+      if (hasFilter && liveResults.length > 0) {
         if (event.key === 'ArrowDown') {
           event.preventDefault()
           setActiveIndex(i => (i + 1) % liveResults.length)
@@ -96,11 +119,14 @@ const SearchDrawer = ({ cRef, slot, posts = [] }) => {
           )
           return
         }
-        if (event.key === 'Enter' && document.activeElement === inputRef.current) {
+        if (
+          event.key === 'Enter' &&
+          document.activeElement === inputRef.current
+        ) {
           event.preventDefault()
           const target = liveResults[activeIndex] || liveResults[0]
           if (target) {
-            setHistory(saveSearchHistory(trimmedQuery))
+            if (trimmedQuery) setHistory(saveSearchHistory(trimmedQuery))
             setIsOpen(false)
             void router.push(target.href || `/${target.slug}`)
           }
@@ -130,7 +156,7 @@ const SearchDrawer = ({ cRef, slot, posts = [] }) => {
       document.removeEventListener('keydown', handleKeyDown)
       if (triggerRef.current?.isConnected) triggerRef.current.focus()
     }
-  }, [isOpen, trimmedQuery, liveResults, activeIndex, router])
+  }, [isOpen, hasFilter, trimmedQuery, liveResults, activeIndex, router])
 
   useEffect(() => {
     const closeSearch = () => setIsOpen(false)
@@ -173,12 +199,14 @@ const SearchDrawer = ({ cRef, slot, posts = [] }) => {
               aria-label='即时搜索文章'
               className='w-full bg-transparent text-base text-white placeholder:text-slate-400 focus:outline-none'
             />
-            {query && (
+            {(query || selectedCategory || selectedTag) && (
               <button
                 type='button'
-                aria-label='清空输入'
+                aria-label='清空筛选'
                 onClick={() => {
                   setQuery('')
+                  setSelectedCategory('')
+                  setSelectedTag('')
                   inputRef.current?.focus()
                 }}
                 className='flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/10 hover:text-white'
@@ -196,20 +224,48 @@ const SearchDrawer = ({ cRef, slot, posts = [] }) => {
             </button>
           </div>
 
-          {/* 即时搜索结果（输入关键词时直接就地展示，无需跳页） */}
-          {trimmedQuery ? (
-            <section className='mt-4'>
-              <div className='mb-2.5 flex items-center justify-between text-xs text-slate-400'>
-                <span>
-                  匹配结果（{liveResults.length}）
-                </span>
+          {/* 激活的分类/标签筛选胶囊 */}
+          {(selectedCategory || selectedTag) && (
+            <div className='mt-3 flex flex-wrap items-center gap-2'>
+              {selectedCategory && (
                 <button
                   type='button'
-                  onClick={() => openFullSearchPage(trimmedQuery)}
-                  className='text-amber-300/90 transition-colors hover:text-amber-200 hover:underline'
+                  onClick={() => setSelectedCategory('')}
+                  className='inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-3 py-1 text-xs font-medium text-amber-200 transition-colors hover:bg-amber-400/25'
                 >
-                  全文深度搜索 →
+                  <i aria-hidden='true' className='fas fa-folder text-[10px]' />
+                  <span>{selectedCategory}</span>
+                  <i aria-hidden='true' className='fas fa-times text-[10px]' />
                 </button>
+              )}
+              {selectedTag && (
+                <button
+                  type='button'
+                  onClick={() => setSelectedTag('')}
+                  className='inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-3 py-1 text-xs font-medium text-amber-200 transition-colors hover:bg-amber-400/25'
+                >
+                  <i aria-hidden='true' className='fas fa-tag text-[10px]' />
+                  <span>{selectedTag}</span>
+                  <i aria-hidden='true' className='fas fa-times text-[10px]' />
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* 即时搜索/筛选结果（不跳页） */}
+          {hasFilter ? (
+            <section className='mt-4'>
+              <div className='mb-2.5 flex items-center justify-between text-xs text-slate-400'>
+                <span>匹配结果（{liveResults.length}）</span>
+                {trimmedQuery && (
+                  <button
+                    type='button'
+                    onClick={() => openFullSearchPage(trimmedQuery)}
+                    className='text-amber-300/90 transition-colors hover:text-amber-200 hover:underline'
+                  >
+                    全文深度搜索 →
+                  </button>
+                )}
               </div>
 
               {liveResults.length > 0 ? (
@@ -221,7 +277,9 @@ const SearchDrawer = ({ cRef, slot, posts = [] }) => {
                         <Link
                           href={post.href || `/${post.slug}`}
                           onClick={() => {
-                            setHistory(saveSearchHistory(trimmedQuery))
+                            if (trimmedQuery) {
+                              setHistory(saveSearchHistory(trimmedQuery))
+                            }
                             setIsOpen(false)
                           }}
                           onMouseEnter={() => setActiveIndex(idx)}
@@ -256,21 +314,23 @@ const SearchDrawer = ({ cRef, slot, posts = [] }) => {
               ) : (
                 <div className='rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-8 text-center'>
                   <p className='text-sm text-slate-400'>
-                    未在标题和摘要中找到「{trimmedQuery}」
+                    暂无符合条件的文章
                   </p>
-                  <button
-                    type='button'
-                    onClick={() => openFullSearchPage(trimmedQuery)}
-                    className='mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-4 py-1.5 text-xs font-medium text-amber-200 transition-colors hover:bg-amber-400/25'
-                  >
-                    尝试搜索文章正文 →
-                  </button>
+                  {trimmedQuery && (
+                    <button
+                      type='button'
+                      onClick={() => openFullSearchPage(trimmedQuery)}
+                      className='mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-4 py-1.5 text-xs font-medium text-amber-200 transition-colors hover:bg-amber-400/25'
+                    >
+                      尝试搜索文章正文 →
+                    </button>
+                  )}
                 </div>
               )}
             </section>
           ) : (
             <>
-              {/* 搜索历史（点击直接回填即时过滤，不强制跳页） */}
+              {/* 搜索历史 */}
               {history.length > 0 && (
                 <section aria-labelledby='search-history-title' className='mt-5'>
                   <div className='mb-2.5 flex items-center justify-between gap-3'>
@@ -333,6 +393,7 @@ const SearchDrawer = ({ cRef, slot, posts = [] }) => {
                     </h3>
                     <Link
                       href='/archive'
+                      onClick={() => setIsOpen(false)}
                       className='text-xs text-slate-400 hover:text-amber-300'
                     >
                       查看全部 →
@@ -359,7 +420,63 @@ const SearchDrawer = ({ cRef, slot, posts = [] }) => {
                 </section>
               )}
 
-              {slot}
+              {/* 弹窗内分类原位筛选（不跳页） */}
+              {categories?.length > 0 && (
+                <section className='mt-6'>
+                  <div className='mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-400'>
+                    <i
+                      aria-hidden='true'
+                      className='fas fa-folder text-[11px] text-amber-300/80'
+                    />
+                    <span>按分类筛选</span>
+                  </div>
+                  <div className='flex flex-wrap gap-1.5'>
+                    {categories.map(cat => (
+                      <button
+                        key={cat.name}
+                        type='button'
+                        onClick={() => setSelectedCategory(cat.name)}
+                        className='inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-slate-300 transition-colors hover:border-amber-300/40 hover:bg-amber-400/10 hover:text-amber-200'
+                      >
+                        <span>{cat.name}</span>
+                        {cat.count ? (
+                          <span className='text-[11px] opacity-60'>
+                            ({cat.count})
+                          </span>
+                        ) : null}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* 弹窗内标签原位筛选（不跳页） */}
+              {tags?.length > 0 && (
+                <section className='mt-5'>
+                  <div className='mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-400'>
+                    <i
+                      aria-hidden='true'
+                      className='fas fa-tag text-[11px] text-amber-300/80'
+                    />
+                    <span>按标签筛选</span>
+                  </div>
+                  <div className='flex flex-wrap gap-1.5'>
+                    {tags.map(tag => (
+                      <button
+                        key={tag.name}
+                        type='button'
+                        onClick={() => setSelectedTag(tag.name)}
+                        className='inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-slate-300 transition-colors hover:border-amber-300/40 hover:bg-amber-400/10 hover:text-amber-200'
+                      >
+                        <span>{tag.name}</span>
+                        {tag.count ? (
+                          <span className='opacity-60'>({tag.count})</span>
+                        ) : null}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
             </>
           )}
         </div>

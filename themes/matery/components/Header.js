@@ -1,24 +1,19 @@
 import SideBarDrawer from '@/components/SideBarDrawer'
 import { siteConfig } from '@/lib/config'
-import { useGlobal } from '@/lib/global'
-import SmartLink from '@/components/SmartLink'
 import { useRouter } from 'next/router'
 import { useEffect, useRef, useState } from 'react'
 import CONFIG from '../config'
-import CategoryGroup from './CategoryGroup'
 import Logo from './Logo'
 import { MenuListTop } from './MenuListTop'
 import SearchButton from './SearchButton'
 import SearchDrawer from './SearchDrawer'
 import SideBar from './SideBar'
-import TagGroups from './TagGroups'
 
 /**
  * 顶部悬浮 iOS 毛玻璃胶囊导航（右侧统一对齐菜单与搜索 + Linkeo 方向感知自动隐藏 + ⌘K 唤起搜索）
  */
 const Header = props => {
-  const { tags, currentTag, categories, currentCategory } = props
-  const { locale } = useGlobal()
+  const { tags, tagOptions, categories, categoryOptions } = props
   const searchDrawer = useRef()
   const showSearchButton = siteConfig('MATERY_MENU_SEARCH', false, CONFIG)
   const router = useRouter()
@@ -97,53 +92,6 @@ const Header = props => {
   }
   const toggleMenuClose = () => changeShow(false)
 
-  const searchDrawerSlot = (
-    <>
-      {categories && (
-        <section className='mt-6'>
-          <div className='text-xs flex flex-nowrap justify-between font-medium px-1 text-slate-400'>
-            <div className='text-slate-300'>
-              <i className='mr-2 fas fa-th-list text-amber-300/80' />
-              {locale.COMMON.CATEGORY}
-            </div>
-            <SmartLink
-              href={'/category'}
-              passHref
-              className='mb-2 text-slate-400 hover:text-amber-300 hover:underline cursor-pointer transition-colors'
-            >
-              {locale.COMMON.MORE} <i className='fas fa-angle-double-right' />
-            </SmartLink>
-          </div>
-          <CategoryGroup
-            currentCategory={currentCategory}
-            categories={categories}
-          />
-        </section>
-      )}
-
-      {tags && (
-        <section className='mt-4'>
-          <div className='text-xs py-1.5 px-1 flex flex-nowrap justify-between font-medium text-slate-300'>
-            <div className='text-slate-300'>
-              <i className='mr-2 fas fa-tag text-amber-300/80' />
-              {locale.COMMON.TAGS}
-            </div>
-            <SmartLink
-              href={'/tag'}
-              passHref
-              className='text-slate-400 hover:text-amber-300 hover:underline cursor-pointer transition-colors'
-            >
-              {locale.COMMON.MORE} <i className='fas fa-angle-double-right' />
-            </SmartLink>
-          </div>
-          <div className='p-1'>
-            <TagGroups tags={tags} currentTag={currentTag} />
-          </div>
-        </section>
-      )}
-    </>
-  )
-
   const searchablePosts =
     props.allNavPages?.length > 0
       ? props.allNavPages
@@ -153,8 +101,9 @@ const Header = props => {
     <div id='top-nav'>
       <SearchDrawer
         cRef={searchDrawer}
-        slot={searchDrawerSlot}
         posts={searchablePosts}
+        categories={categoryOptions || categories || []}
+        tags={tagOptions || tags || []}
       />
       {/* 悬浮 iOS 胶囊顶栏 */}
       <header
