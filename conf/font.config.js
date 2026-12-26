@@ -9,9 +9,8 @@ module.exports = {
   FONT_STYLE: process.env.NEXT_PUBLIC_FONT_STYLE || 'font-sans',
   // 字体CSS 例如 https://npm.elemecdn.com/lxgw-wenkai-webfont@1.6.0/style.css
   FONT_URL: process.env.NEXT_PUBLIC_FONT_URL || [
-    // 'https://npm.elemecdn.com/lxgw-wenkai-webfont@1.6.0/style.css',
-    'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap',
-    'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap'
+    // 使用 display=optional：命中缓存即用 Bricolage，冷启动不阻塞、不触发字体二次替换闪动（FOUT）
+    'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=optional'
   ],
 
   // 字体优化配置

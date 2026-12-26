@@ -156,10 +156,10 @@ const Hero = props => {
         ref={contentRef}
         className='mx-auto flex max-w-4xl flex-col items-center text-center will-change-transform'
       >
-        {/* 展示级主标题（支持桌面端鼠标磁力排斥） */}
+        {/* 展示级主标题（支持桌面端鼠标磁力排斥；首屏直接稳定呈现，不做 opacity:0 闪动） */}
         <h1
           ref={titleRef}
-          className='obsidian-enter font-display cursor-default select-none text-4xl font-extrabold leading-[1.08] text-white sm:text-5xl md:text-7xl'
+          className='font-display cursor-default select-none text-4xl font-extrabold leading-[1.08] text-white sm:text-5xl md:text-7xl'
         >
           {titleChars.map((ch, i) => (
             <span
@@ -175,12 +175,12 @@ const Hero = props => {
         </h1>
 
         {/* 站点欢迎语 */}
-        <div className='obsidian-enter-delay-2 mt-5 flex min-h-[2.25rem] items-center justify-center text-base font-normal text-slate-300/90 md:mt-6 md:text-lg'>
+        <div className='mt-5 flex min-h-[2.25rem] items-center justify-center text-base font-normal text-slate-300/90 md:mt-6 md:text-lg'>
           <span ref={typedElementRef} />
         </div>
 
         {/* 行动胶囊按钮 */}
-        <div className='obsidian-enter-delay-2 mt-9 flex flex-wrap items-center justify-center gap-3 md:mt-11'>
+        <div className='mt-9 flex flex-wrap items-center justify-center gap-3 md:mt-11'>
           <button
             type='button'
             onClick={() => {
