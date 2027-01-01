@@ -1,3 +1,8 @@
+import {
+  HeroFestivalBackdrop,
+  HeroFestivalEyebrow,
+  HeroTitleOrnament
+} from '@/components/FestivalAtmosphere/HeroFestivalAccent'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
 import { loadExternalResource } from '@/lib/utils'
@@ -15,7 +20,7 @@ const Hero = props => {
   const contentRef = useRef(null)
   const titleRef = useRef(null)
   const letterRefs = useRef([])
-  const { siteInfo } = props
+  const { siteInfo, activeFestivalId = null } = props
   const { locale } = useGlobal()
 
   const titleText = siteConfig('TITLE') || siteInfo?.title || '三环十三少 博客'
@@ -109,10 +114,12 @@ const Hero = props => {
           const tx = (dx / dist) * force
           const ty = (dy / dist) * force
           span.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`
-          span.style.color = '#f5b749'
+          span.style.color = 'var(--obs-accent)'
+          span.style.webkitTextFillColor = 'var(--obs-accent)'
         } else {
           span.style.transform = 'translate3d(0, 0, 0)'
           span.style.color = ''
+          span.style.webkitTextFillColor = ''
         }
       })
     }
@@ -122,6 +129,7 @@ const Hero = props => {
         if (!span) return
         span.style.transform = 'translate3d(0, 0, 0)'
         span.style.color = ''
+        span.style.webkitTextFillColor = ''
       })
     }
 
@@ -156,23 +164,41 @@ const Hero = props => {
         ref={contentRef}
         className='mx-auto flex max-w-4xl flex-col items-center text-center will-change-transform'
       >
-        {/* 展示级主标题（支持桌面端鼠标磁力排斥；首屏直接稳定呈现，不做 opacity:0 闪动） */}
-        <h1
-          ref={titleRef}
-          className='font-display cursor-default select-none text-4xl font-extrabold leading-[1.08] text-white sm:text-5xl md:text-7xl'
-        >
-          {titleChars.map((ch, i) => (
-            <span
-              key={`${ch}-${i}`}
-              ref={el => {
-                letterRefs.current[i] = el
-              }}
-              className='hero-letter'
-            >
-              {ch === ' ' ? '\u00A0' : ch}
-            </span>
-          ))}
-        </h1>
+        {/* 节日微标（仅在命中节日时柔和呈现） */}
+        <HeroFestivalEyebrow festivalId={activeFestivalId} />
+
+        {/* 展示级主标题（节日流光动效 + 专属背光饰件 + 桌面端磁力排斥；首屏无 opacity:0 闪烁） */}
+        <div className='relative inline-flex items-center justify-center'>
+          <HeroFestivalBackdrop festivalId={activeFestivalId} />
+          <HeroTitleOrnament festivalId={activeFestivalId} />
+          <h1
+            ref={titleRef}
+            className={`hero-festival-title ${
+              activeFestivalId ? `hero-festival-title-${activeFestivalId}` : ''
+            } font-display relative cursor-default select-none text-4xl font-extrabold leading-[1.08] text-white sm:text-5xl md:text-7xl`}
+          >
+            {titleChars.map((ch, i) => (
+              <span
+                key={`${ch}-${i}`}
+                ref={el => {
+                  letterRefs.current[i] = el
+                }}
+                style={{ '--char-i': i }}
+                className='hero-letter'
+              >
+                {ch === ' ' ? '\u00A0' : ch}
+              </span>
+            ))}
+            {activeFestivalId === 'coder-day' && (
+              <span
+                aria-hidden='true'
+                className='hero-coder-cursor ml-1 inline-block align-baseline text-emerald-400'
+              >
+                _
+              </span>
+            )}
+          </h1>
+        </div>
 
         {/* 站点欢迎语 */}
         <div className='mt-5 flex min-h-[2.25rem] items-center justify-center text-base font-normal text-slate-300/90 md:mt-6 md:text-lg'>
@@ -196,7 +222,10 @@ const Hero = props => {
                 ? locale.COMMON.START_READING
                 : '开始阅读'}
             </span>
-            <i className='fas fa-arrow-down text-xs transition-transform duration-300 group-hover:translate-y-0.5 text-amber-300' />
+            <i
+              className='fas fa-arrow-down text-xs transition-transform duration-300 group-hover:translate-y-0.5'
+              style={{ color: 'var(--obs-accent)' }}
+            />
           </button>
         </div>
       </div>

@@ -73,8 +73,19 @@ export interface MenuItem {
   subMenus?: MenuItem[]
 }
 
+export interface FestivalConfig {
+  id: string | null
+  label: string | null
+  mode: string
+  source: string
+  edgeEffect: boolean
+  articleEdgeEffect: boolean
+  allowPreview: boolean
+}
+
 export interface SiteData {
   NOTION_CONFIG: Record<string, unknown>
+  festivalConfig?: FestivalConfig
 
   siteInfo: SiteInfo
   notice: BasePage | null

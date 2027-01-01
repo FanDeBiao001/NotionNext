@@ -40,8 +40,13 @@ export default function TopReadingProgress() {
     >
       <div
         ref={barRef}
-        className='h-full w-full origin-left bg-gradient-to-r from-amber-500 via-amber-400 to-amber-200 shadow-[0_0_8px_rgba(245,183,73,0.65)] will-change-transform'
-        style={{ transform: 'scaleX(0)' }}
+        className='h-full w-full origin-left will-change-transform'
+        style={{
+          transform: 'scaleX(0)',
+          background:
+            'linear-gradient(90deg, rgba(var(--obs-top-glow-rgb, 245, 183, 73), 0.92), var(--obs-accent, #f5b749), rgba(255, 255, 255, 0.88))',
+          boxShadow: '0 0 10px rgba(var(--obs-top-glow-rgb, 245, 183, 73), 0.7)'
+        }}
       />
     </div>
   )

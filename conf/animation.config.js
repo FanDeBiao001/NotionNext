@@ -33,6 +33,10 @@ module.exports = {
   RIBBON: process.env.NEXT_PUBLIC_RIBBON || false, // 开关
   // 星空雨特效 黑夜模式才会生效
   STARRY_SKY: process.env.NEXT_PUBLIC_STARRY_SKY || false, // 开关
+  // 轻飘雪兜底开关（现已并入 conf/festival.config.js 节日系统；如需非节日时也常驻飘雪可设为 true）
+  SNOW: process.env.NEXT_PUBLIC_SNOW === 'true',
+  SNOW_PILE: process.env.NEXT_PUBLIC_SNOW_PILE !== 'false',
+  SNOW_ARTICLE_PILE: process.env.NEXT_PUBLIC_SNOW_ARTICLE_PILE === 'true',
   // ANIMATE.css 动画
   ANIMATE_CSS_URL:
     process.env.NEXT_PUBLIC_ANIMATE_CSS_URL ||

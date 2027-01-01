@@ -35,6 +35,10 @@ import TopReadingProgress from './components/TopReadingProgress'
 import CONFIG from './config'
 import { Style } from './style'
 
+import FestivalAtmosphere, {
+  isValidFestivalId
+} from '@/components/FestivalAtmosphere'
+
 const AlgoliaSearchModal = dynamic(
   () => import('@/components/AlgoliaSearchModal'),
   { ssr: false }
@@ -49,6 +53,11 @@ const ShimejiPet = dynamic(() => import('@/components/ShimejiPet'), {
   ssr: false
 })
 
+const FESTIVAL_PAUSED_STORAGE_KEY = 'notionnext:festival-paused:v1'
+const FESTIVAL_SYNC_TTL_MS = 5 * 60 * 1000
+let sessionSyncedFestival = null
+let sessionFestivalFetchedAt = 0
+
 // 主题全局状态
 const ThemeGlobalMatery = createContext()
 export const useMateryGlobal = () => useContext(ThemeGlobalMatery)
@@ -61,23 +70,99 @@ export const useMateryGlobal = () => useContext(ThemeGlobalMatery)
  * @constructor
  */
 const LayoutBase = props => {
-  const { children, post } = props
+  const { children, post, festivalConfig } = props
   const { fullWidth } = useGlobal()
   const router = useRouter()
   const [petReady, setPetReady] = useState(false)
+  const [festivalPaused, setFestivalPaused] = useState(false)
+  const [serverFestival, setServerFestival] = useState(
+    () => sessionSyncedFestival || festivalConfig || null
+  )
 
-  // 首屏渲染稳定后再延迟挂载桌宠，确保不抢占首屏主线程
+  const isArticlePage = Boolean(post)
+
+  useEffect(() => {
+    if (!sessionSyncedFestival && festivalConfig) {
+      setServerFestival(festivalConfig)
+    }
+  }, [festivalConfig])
+
+  // 首屏渲染稳定后再延迟挂载桌宠与节日氛围，并在空闲时静默同步一次服务端下发配置
   useEffect(() => {
     if (typeof window === 'undefined') return
-    if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(() => setPetReady(true), {
-        timeout: 1200
-      })
-      return () => window.cancelIdleCallback(id)
+    try {
+      if (
+        window.localStorage.getItem(FESTIVAL_PAUSED_STORAGE_KEY) === 'true'
+      ) {
+        setFestivalPaused(true)
+      }
+    } catch {
+      // 忽略隐私模式或禁用存储异常
     }
-    const timer = window.setTimeout(() => setPetReady(true), 700)
-    return () => window.clearTimeout(timer)
+
+    let cancelled = false
+    const onIdle = () => {
+      if (cancelled) return
+      setPetReady(true)
+
+      if (Date.now() - sessionFestivalFetchedAt >= FESTIVAL_SYNC_TTL_MS) {
+        sessionFestivalFetchedAt = Date.now()
+        fetch('/api/festival', { credentials: 'same-origin' })
+          .then(res => (res.ok ? res.json() : null))
+          .then(payload => {
+            if (!cancelled && payload?.ok && payload?.festival) {
+              sessionSyncedFestival = payload.festival
+              setServerFestival(payload.festival)
+            }
+          })
+          .catch(() => {
+            // 静态导出或离线时静默保留 SSR 注入配置
+          })
+      }
+    }
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(onIdle, { timeout: 1200 })
+      return () => {
+        cancelled = true
+        window.cancelIdleCallback(id)
+      }
+    }
+    const timer = window.setTimeout(onIdle, 700)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
   }, [])
+
+  const handleToggleFestival = () => {
+    setFestivalPaused(prev => {
+      const next = !prev
+      try {
+        window.localStorage.setItem(FESTIVAL_PAUSED_STORAGE_KEY, String(next))
+      } catch {
+        // 忽略存储不可用异常
+      }
+      return next
+    })
+  }
+
+  // 解析最终生效节日：默认完全听从服务端下发，仅在允许预览时支持 ?festival=xxx 临时覆盖
+  const previewParam =
+    router.isReady && typeof router.query?.festival === 'string'
+      ? router.query.festival.trim().toLowerCase()
+      : null
+  const allowPreview = serverFestival?.allowPreview !== false
+  let activeFestivalId = serverFestival?.id || null
+  if (allowPreview && previewParam) {
+    if (previewParam === 'off' || previewParam === 'none') {
+      activeFestivalId = null
+    } else if (isValidFestivalId(previewParam)) {
+      activeFestivalId = previewParam
+    }
+  }
+  const festivalEdgeEffect = serverFestival?.edgeEffect !== false
+  const festivalArticleEdgeEffect = Boolean(serverFestival?.articleEdgeEffect)
   const containerSlot =
     router.route === '/' ? (
       <Announcement {...props} />
@@ -87,7 +172,7 @@ const LayoutBase = props => {
   const headerSlot =
     siteConfig('MATERY_HOME_BANNER_ENABLE', null, CONFIG) &&
     router.route === '/' ? (
-      <Hero {...props} />
+      <Hero {...props} activeFestivalId={activeFestivalId} />
     ) : post && !fullWidth ? (
       <PostHero {...props} />
     ) : null
@@ -101,12 +186,25 @@ const LayoutBase = props => {
     <ThemeGlobalMatery.Provider value={{ searchModal }}>
       <div
         id='theme-matery'
+        data-festival={activeFestivalId || undefined}
+        data-festival-paused={festivalPaused ? 'true' : undefined}
         className={`${siteConfig('FONT_STYLE')} min-h-screen w-full scroll-smooth bg-[#0b0c10] text-[#f4f4f6]`}
       >
         <Style />
 
         {/* 轻量 Obsidian 环境光场 + 鼠标柔和微光 */}
         <AmbientField interactive={true} />
+
+        {/* 首屏空闲后按服务端下发配置懒加载节日氛围特效 */}
+        {petReady && activeFestivalId && (
+          <FestivalAtmosphere
+            festivalId={activeFestivalId}
+            edgeEffect={festivalEdgeEffect}
+            articleEdgeEffect={festivalArticleEdgeEffect}
+            isArticlePage={isArticlePage}
+            paused={festivalPaused}
+          />
+        )}
 
         <div className='relative z-10 min-h-screen flex flex-col justify-between w-full'>
           {/* 文章页顶部 2px 琥珀阅读进度条（移动端/桌面端通用） */}
@@ -139,7 +237,13 @@ const LayoutBase = props => {
           </main>
 
           {/* 右下角悬浮 */}
-          <RightFloatButtons {...props} floatRightBottom={floatRightBottom} />
+          <RightFloatButtons
+            {...props}
+            floatRightBottom={floatRightBottom}
+            festivalId={activeFestivalId}
+            festivalPaused={festivalPaused}
+            onToggleFestival={handleToggleFestival}
+          />
 
           {/* 全文搜索 */}
           <AlgoliaSearchModal cRef={searchModal} {...props} />

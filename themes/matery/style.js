@@ -20,8 +20,59 @@ const Style = () => {
         --obs-accent: #f5b749;
         --obs-accent-soft: rgba(245, 183, 73, 0.16);
         --obs-mist: #6e8bff;
+        --obs-top-glow-rgb: 110, 139, 255;
+        --obs-bottom-glow-rgb: 245, 183, 73;
         --spring-out: cubic-bezier(0.22, 1, 0.36, 1);
         --spring-snap: cubic-bezier(0.22, 0.72, 0.27, 1);
+      }
+
+      /* ====== 节日氛围 CSS 变量覆盖（仅微调光场与高亮色，不破坏暗黑正文对比度） ====== */
+      #theme-matery[data-festival='christmas'] {
+        --obs-top-glow-rgb: 125, 175, 255;
+        --obs-bottom-glow-rgb: 203, 213, 225;
+        --obs-border-hover: rgba(147, 197, 253, 0.42);
+      }
+
+      #theme-matery[data-festival='new-year'] {
+        --obs-top-glow-rgb: 245, 196, 81;
+        --obs-bottom-glow-rgb: 147, 197, 253;
+        --obs-accent: #fbbf24;
+        --obs-border-hover: rgba(251, 191, 36, 0.45);
+      }
+
+      #theme-matery[data-festival='spring-festival'] {
+        --obs-top-glow-rgb: 220, 58, 58;
+        --obs-bottom-glow-rgb: 245, 183, 73;
+        --obs-accent: #f59e0b;
+        --obs-border-hover: rgba(245, 158, 11, 0.46);
+      }
+
+      #theme-matery[data-festival='halloween'] {
+        --obs-top-glow-rgb: 139, 92, 246;
+        --obs-bottom-glow-rgb: 249, 115, 22;
+        --obs-accent: #a78bfa;
+        --obs-border-hover: rgba(167, 139, 250, 0.45);
+      }
+
+      #theme-matery[data-festival='mid-autumn'] {
+        --obs-top-glow-rgb: 226, 232, 240;
+        --obs-bottom-glow-rgb: 251, 191, 36;
+        --obs-accent: #fcd34d;
+        --obs-border-hover: rgba(252, 211, 77, 0.42);
+      }
+
+      #theme-matery[data-festival='sakura'] {
+        --obs-top-glow-rgb: 244, 114, 182;
+        --obs-bottom-glow-rgb: 167, 139, 250;
+        --obs-accent: #f472b6;
+        --obs-border-hover: rgba(244, 114, 182, 0.42);
+      }
+
+      #theme-matery[data-festival='coder-day'] {
+        --obs-top-glow-rgb: 16, 185, 129;
+        --obs-bottom-glow-rgb: 6, 182, 212;
+        --obs-accent: #34d399;
+        --obs-border-hover: rgba(52, 211, 153, 0.45);
       }
 
       body {
@@ -46,12 +97,13 @@ const Style = () => {
       .obsidian-ambient-field {
         background: radial-gradient(
             1200px 680px at 50% -10%,
-            rgba(110, 139, 255, 0.14),
+            rgba(var(--obs-top-glow-rgb), 0.16),
             transparent 65%
           ),
           linear-gradient(180deg, #0b0c10 0%, #0d0f15 55%, #090a0e 100%);
         --mx: 50vw;
         --my: 35vh;
+        transition: background 500ms ease;
       }
 
       .obsidian-dot-grid {
@@ -88,8 +140,8 @@ const Style = () => {
         left: 12%;
         background: radial-gradient(
           circle,
-          rgba(110, 139, 255, 0.26) 0%,
-          rgba(110, 139, 255, 0) 72%
+          rgba(var(--obs-top-glow-rgb), 0.28) 0%,
+          rgba(var(--obs-top-glow-rgb), 0) 72%
         );
       }
 
@@ -100,8 +152,8 @@ const Style = () => {
         right: 6%;
         background: radial-gradient(
           circle,
-          rgba(245, 183, 73, 0.16) 0%,
-          rgba(245, 183, 73, 0) 72%
+          rgba(var(--obs-bottom-glow-rgb), 0.18) 0%,
+          rgba(var(--obs-bottom-glow-rgb), 0) 72%
         );
       }
 
@@ -110,8 +162,8 @@ const Style = () => {
         inset: 0;
         background: radial-gradient(
           520px circle at var(--mx) var(--my),
-          rgba(110, 139, 255, 0.085),
-          rgba(245, 183, 73, 0.045) 38%,
+          rgba(var(--obs-top-glow-rgb), 0.09),
+          rgba(var(--obs-bottom-glow-rgb), 0.05) 38%,
           transparent 70%
         );
         transition: opacity 300ms ease;
@@ -159,13 +211,13 @@ const Style = () => {
 
       #theme-matery .ios-glass-card:hover {
         transform: translateY(-4px);
-        border-color: rgba(245, 183, 73, 0.34);
+        border-color: var(--obs-border-hover);
         box-shadow: 0 24px 52px rgba(0, 0, 0, 0.48),
-          0 0 0 1px rgba(245, 183, 73, 0.14),
+          0 0 0 1px rgba(var(--obs-top-glow-rgb), 0.16),
           inset 0 1px 0 rgba(255, 255, 255, 0.18);
       }
 
-      /* 鼠标追踪聚光边框（Spotlight Overlay） */
+      /* 鼠标追踪聚光边框（Spotlight Overlay，自动随当前节日氛围色联动） */
       #theme-matery .spotlight-card::before {
         content: '';
         position: absolute;
@@ -176,11 +228,111 @@ const Style = () => {
         transition: opacity 280ms ease;
         background: radial-gradient(
           380px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-          rgba(245, 183, 73, 0.13),
-          rgba(110, 139, 255, 0.06) 40%,
+          rgba(var(--obs-bottom-glow-rgb), 0.15),
+          rgba(var(--obs-top-glow-rgb), 0.08) 42%,
           transparent 72%
         );
         z-index: 1;
+      }
+
+      /* ====== 全站卡片 / 文章详情 / 评论区 / 页脚节日氛围联动 ====== */
+      #theme-matery[data-festival] .ios-glass-pill {
+        border-color: rgba(var(--obs-top-glow-rgb), 0.22);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.34),
+          inset 0 1px 0 rgba(var(--obs-top-glow-rgb), 0.28),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+      }
+
+      #theme-matery[data-festival] .ios-glass-card {
+        border-color: rgba(var(--obs-top-glow-rgb), 0.16);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36),
+          inset 0 1px 0 rgba(var(--obs-top-glow-rgb), 0.24);
+      }
+
+      /* 卡片顶部柔和节日微光细边 */
+      #theme-matery[data-festival] .ios-glass-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 12%;
+        right: 12%;
+        height: 1px;
+        pointer-events: none;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(var(--obs-top-glow-rgb), 0.55) 35%,
+          rgba(var(--obs-bottom-glow-rgb), 0.5) 65%,
+          transparent
+        );
+        opacity: 0.78;
+      }
+
+      /* 圣诞卡片顶部淡淡冰霜微光 */
+      #theme-matery[data-festival='christmas'] .ios-glass-card::after {
+        height: 2px;
+        left: 8%;
+        right: 8%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(224, 242, 254, 0.65) 30%,
+          rgba(186, 230, 253, 0.8) 50%,
+          rgba(224, 242, 254, 0.65) 70%,
+          transparent
+        );
+      }
+
+      /* 文章详情主体、公告、目录等大型毛玻璃容器的克制节日氛围 */
+      #theme-matery[data-festival] .ios-glass {
+        border-color: rgba(var(--obs-top-glow-rgb), 0.18);
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36),
+          inset 0 1px 0 rgba(var(--obs-top-glow-rgb), 0.26);
+        background-image: radial-gradient(
+            520px 180px at 50% 0%,
+            rgba(var(--obs-top-glow-rgb), 0.08),
+            transparent 72%
+          ),
+          linear-gradient(
+            155deg,
+            rgba(32, 35, 46, 0.62) 0%,
+            rgba(16, 18, 24, 0.74) 100%
+          );
+      }
+
+      /* 文章详情页头图节日氛围薄纱 */
+      #theme-matery[data-festival] .post-hero-festival-veil {
+        background: radial-gradient(
+            780px 320px at 50% 18%,
+            rgba(var(--obs-top-glow-rgb), 0.26),
+            transparent 70%
+          ),
+          radial-gradient(
+            520px 260px at 82% 85%,
+            rgba(var(--obs-bottom-glow-rgb), 0.18),
+            transparent 70%
+          ),
+          linear-gradient(180deg, rgba(11, 12, 16, 0.22) 0%, #0b0c10 100%);
+      }
+
+      #theme-matery[data-festival] .post-hero-festival h1 {
+        text-shadow: 0 4px 24px rgba(var(--obs-top-glow-rgb), 0.42);
+      }
+
+      /* 文章正文引用块、链接下划线微弱呼应节日色 */
+      #theme-matery[data-festival] #notion-article blockquote {
+        border-left-color: var(--obs-accent);
+        background: rgba(var(--obs-top-glow-rgb), 0.06);
+      }
+
+      /* 页脚顶部细微节日流光分隔线 */
+      #theme-matery[data-festival] footer {
+        border-top-color: rgba(var(--obs-top-glow-rgb), 0.22);
+        background-image: radial-gradient(
+          640px 140px at 50% 0%,
+          rgba(var(--obs-top-glow-rgb), 0.09),
+          transparent 75%
+        );
       }
 
       #theme-matery .spotlight-card:hover::before {
@@ -230,6 +382,373 @@ const Style = () => {
         transition: transform 280ms var(--spring-out), color 220ms ease;
       }
 
+      /* ====== Hero 节日标题流光、专属背光与微动效（首屏直接可见，无 opacity:0 闪烁） ====== */
+      #theme-matery .hero-festival-aura {
+        width: 24rem;
+        height: 8.5rem;
+        border-radius: 9999px;
+        filter: blur(46px);
+        opacity: 0.72;
+        pointer-events: none;
+      }
+
+      @media (min-width: 768px) {
+        #theme-matery .hero-festival-aura {
+          width: 36rem;
+          height: 11rem;
+        }
+      }
+
+      #theme-matery .hero-festival-aura-christmas {
+        background: radial-gradient(
+          ellipse,
+          rgba(147, 197, 253, 0.34) 0%,
+          rgba(224, 242, 254, 0.14) 48%,
+          transparent 75%
+        );
+      }
+
+      #theme-matery .hero-festival-aura-new-year {
+        background: radial-gradient(
+          ellipse,
+          rgba(251, 191, 36, 0.34) 0%,
+          rgba(248, 113, 113, 0.16) 46%,
+          transparent 75%
+        );
+      }
+
+      #theme-matery .hero-festival-aura-spring-festival {
+        background: radial-gradient(
+          ellipse,
+          rgba(220, 38, 38, 0.34) 0%,
+          rgba(245, 158, 11, 0.22) 48%,
+          transparent 76%
+        );
+      }
+
+      #theme-matery .hero-festival-aura-halloween {
+        background: radial-gradient(
+          ellipse,
+          rgba(139, 92, 246, 0.38) 0%,
+          rgba(249, 115, 22, 0.18) 52%,
+          transparent 76%
+        );
+      }
+
+      #theme-matery .hero-festival-aura-mid-autumn {
+        background: radial-gradient(
+          ellipse,
+          rgba(254, 240, 138, 0.26) 0%,
+          rgba(226, 232, 240, 0.14) 50%,
+          transparent 75%
+        );
+      }
+
+      #theme-matery .hero-festival-aura-sakura {
+        background: radial-gradient(
+          ellipse,
+          rgba(244, 114, 182, 0.32) 0%,
+          rgba(251, 207, 232, 0.16) 50%,
+          transparent 76%
+        );
+      }
+
+      #theme-matery .hero-festival-aura-coder-day {
+        background: radial-gradient(
+          ellipse,
+          rgba(16, 185, 129, 0.32) 0%,
+          rgba(6, 182, 212, 0.16) 50%,
+          transparent 75%
+        );
+      }
+
+      /* 节日标题文字渐变（应用在每个字符上以完美兼容磁力位移） */
+      #theme-matery .hero-festival-title[class*='hero-festival-title-'] .hero-letter {
+        background-size: 240% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      #theme-matery .hero-festival-title-christmas {
+        filter: drop-shadow(0 0 18px rgba(147, 197, 253, 0.32));
+      }
+      #theme-matery .hero-festival-title-christmas .hero-letter {
+        background-image: linear-gradient(
+          110deg,
+          #ffffff 12%,
+          #e0f2fe 36%,
+          #93c5fd 52%,
+          #f8fafc 74%,
+          #ffffff 92%
+        );
+      }
+
+      #theme-matery .hero-festival-title-new-year {
+        filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.34));
+      }
+      #theme-matery .hero-festival-title-new-year .hero-letter {
+        background-image: linear-gradient(
+          110deg,
+          #fffbeb 10%,
+          #fde68a 34%,
+          #f59e0b 50%,
+          #fef3c7 70%,
+          #ffffff 92%
+        );
+      }
+
+      #theme-matery .hero-festival-title-spring-festival {
+        filter: drop-shadow(0 0 22px rgba(239, 68, 68, 0.36));
+      }
+      #theme-matery .hero-festival-title-spring-festival .hero-letter {
+        background-image: linear-gradient(
+          110deg,
+          #fffbeb 8%,
+          #fcd34d 32%,
+          #f97316 50%,
+          #fde68a 72%,
+          #fff7ed 92%
+        );
+      }
+
+      #theme-matery .hero-festival-title-halloween {
+        filter: drop-shadow(0 0 20px rgba(167, 139, 250, 0.42));
+      }
+      #theme-matery .hero-festival-title-halloween .hero-letter {
+        background-image: linear-gradient(
+          110deg,
+          #f5f3ff 12%,
+          #ddd6fe 36%,
+          #fb923c 52%,
+          #c4b5fd 72%,
+          #f5f3ff 92%
+        );
+      }
+
+      #theme-matery .hero-festival-title-mid-autumn {
+        filter: drop-shadow(0 0 20px rgba(254, 240, 138, 0.34));
+      }
+      #theme-matery .hero-festival-title-mid-autumn .hero-letter {
+        background-image: linear-gradient(
+          110deg,
+          #ffffff 12%,
+          #fef9c3 38%,
+          #fde047 52%,
+          #f1f5f9 74%,
+          #ffffff 92%
+        );
+      }
+
+      #theme-matery .hero-festival-title-sakura {
+        filter: drop-shadow(0 0 20px rgba(244, 114, 182, 0.34));
+      }
+      #theme-matery .hero-festival-title-sakura .hero-letter {
+        background-image: linear-gradient(
+          110deg,
+          #ffffff 12%,
+          #fce7f3 36%,
+          #f472b6 52%,
+          #fbcfe8 74%,
+          #fff1f2 92%
+        );
+      }
+
+      #theme-matery .hero-festival-title-coder-day {
+        filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.36));
+      }
+      #theme-matery .hero-festival-title-coder-day .hero-letter {
+        background-image: linear-gradient(
+          110deg,
+          #ecfdf5 12%,
+          #a7f3d0 38%,
+          #34d399 52%,
+          #67e8f9 72%,
+          #ecfdf5 92%
+        );
+      }
+
+      #theme-matery .hero-santa-hat {
+        transform: rotate(-14deg);
+        transform-origin: 20% 80%;
+      }
+
+      #theme-matery .hero-lantern-sway,
+      #theme-matery .hero-lantern-sway-delay {
+        transform-origin: 50% 0%;
+      }
+
+      @keyframes hero-shimmer-flow {
+        0% {
+          background-position: 140% 50%;
+        }
+        100% {
+          background-position: -100% 50%;
+        }
+      }
+
+      @keyframes hero-aura-breathe {
+        0%,
+        100% {
+          opacity: 0.62;
+          transform: scale(0.98);
+        }
+        50% {
+          opacity: 0.88;
+          transform: scale(1.04);
+        }
+      }
+
+      @keyframes hero-hat-bob {
+        0%,
+        100% {
+          transform: rotate(-14deg) translateY(0);
+        }
+        50% {
+          transform: rotate(-9deg) translateY(-2.5px);
+        }
+      }
+
+      @keyframes hero-lantern-swing {
+        0%,
+        100% {
+          transform: rotate(-5deg);
+        }
+        50% {
+          transform: rotate(5deg);
+        }
+      }
+
+      @keyframes hero-twinkle-star {
+        0%,
+        100% {
+          opacity: 0.45;
+          transform: scale(0.85);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.15);
+        }
+      }
+
+      @keyframes hero-ghost-wave {
+        0%,
+        100% {
+          translate: 0 0;
+        }
+        50% {
+          translate: 0 -4px;
+        }
+      }
+
+      @keyframes hero-sakura-tremor {
+        0%,
+        100% {
+          transform: rotate(-6deg) scale(1);
+        }
+        50% {
+          transform: rotate(8deg) scale(1.06);
+        }
+      }
+
+      @keyframes hero-cursor-blink {
+        0%,
+        49% {
+          opacity: 1;
+        }
+        50%,
+        100% {
+          opacity: 0.12;
+        }
+      }
+
+      @keyframes hero-coder-glitch {
+        0%,
+        92%,
+        100% {
+          text-shadow: none;
+        }
+        94% {
+          text-shadow: -2px 0 rgba(52, 211, 153, 0.75),
+            2px 0 rgba(56, 189, 248, 0.75);
+        }
+        96% {
+          text-shadow: 2px 0 rgba(52, 211, 153, 0.6),
+            -2px 0 rgba(56, 189, 248, 0.6);
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        #theme-matery .hero-festival-title[class*='hero-festival-title-'] .hero-letter {
+          animation: hero-shimmer-flow 6.5s ease-in-out infinite;
+        }
+
+        #theme-matery .hero-festival-aura {
+          animation: hero-aura-breathe 5.5s ease-in-out infinite;
+        }
+
+        #theme-matery .hero-santa-hat {
+          animation: hero-hat-bob 3.6s ease-in-out infinite;
+        }
+
+        #theme-matery .hero-lantern-sway {
+          animation: hero-lantern-swing 4.2s ease-in-out infinite;
+        }
+
+        #theme-matery .hero-lantern-sway-delay {
+          animation: hero-lantern-swing 4.2s ease-in-out 1.4s infinite;
+        }
+
+        #theme-matery .hero-twinkle {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: hero-twinkle-star 3s ease-in-out infinite;
+        }
+
+        #theme-matery .hero-twinkle-delay {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: hero-twinkle-star 3.4s ease-in-out 1.2s infinite;
+        }
+
+        #theme-matery .hero-festival-title-halloween .hero-letter {
+          animation: hero-shimmer-flow 6.5s ease-in-out infinite,
+            hero-ghost-wave 3.4s ease-in-out calc(var(--char-i, 0) * 120ms)
+              infinite;
+        }
+
+        #theme-matery .hero-sakura-bloom {
+          animation: hero-sakura-tremor 4.4s ease-in-out infinite;
+        }
+
+        #theme-matery .hero-sakura-bloom-delay {
+          animation: hero-sakura-tremor 4.8s ease-in-out 1.2s infinite;
+        }
+
+        #theme-matery .hero-coder-cursor {
+          animation: hero-cursor-blink 1.1s steps(1, end) infinite;
+        }
+
+        #theme-matery .hero-festival-title-coder-day {
+          animation: hero-coder-glitch 6s linear infinite;
+        }
+      }
+
+      /* 用户手动点击暂停节日效果时，同步停止标题与饰件 CSS 关键帧动效 */
+      #theme-matery[data-festival-paused='true'] .hero-letter,
+      #theme-matery[data-festival-paused='true'] .hero-festival-aura,
+      #theme-matery[data-festival-paused='true'] .hero-santa-hat,
+      #theme-matery[data-festival-paused='true'] .hero-lantern-sway,
+      #theme-matery[data-festival-paused='true'] .hero-lantern-sway-delay,
+      #theme-matery[data-festival-paused='true'] .hero-twinkle,
+      #theme-matery[data-festival-paused='true'] .hero-twinkle-delay,
+      #theme-matery[data-festival-paused='true'] .hero-sakura-bloom,
+      #theme-matery[data-festival-paused='true'] .hero-sakura-bloom-delay,
+      #theme-matery[data-festival-paused='true'] .hero-coder-cursor,
+      #theme-matery[data-festival-paused='true'] .hero-festival-title-coder-day {
+        animation: none !important;
+      }
+
       /* 轻盈入场（替换旧版 2s 全屏模糊阻塞） */
       @keyframes obsidian-rise {
         from {
@@ -260,6 +779,8 @@ const Style = () => {
       }
 
       #theme-matery .matery-comment-shell {
+        position: relative;
+        overflow: hidden;
         border: 1px solid rgba(255, 255, 255, 0.11);
         border-radius: 1.5rem;
         background: linear-gradient(
@@ -273,6 +794,44 @@ const Style = () => {
           inset 0 1px 0 rgba(255, 255, 255, 0.12);
       }
 
+      #theme-matery[data-festival] .matery-comment-shell {
+        border-color: rgba(var(--obs-top-glow-rgb), 0.22);
+        background-image: radial-gradient(
+            480px 140px at 50% 0%,
+            rgba(var(--obs-top-glow-rgb), 0.12),
+            transparent 72%
+          ),
+          radial-gradient(
+            320px 120px at 90% 100%,
+            rgba(var(--obs-bottom-glow-rgb), 0.08),
+            transparent 72%
+          ),
+          linear-gradient(
+            150deg,
+            rgba(26, 29, 38, 0.68),
+            rgba(12, 14, 20, 0.8)
+          );
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.36),
+          inset 0 1px 0 rgba(var(--obs-top-glow-rgb), 0.3);
+      }
+
+      #theme-matery[data-festival] .matery-comment-shell::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 10%;
+        right: 10%;
+        height: 1.5px;
+        pointer-events: none;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(var(--obs-top-glow-rgb), 0.65) 35%,
+          rgba(var(--obs-bottom-glow-rgb), 0.6) 65%,
+          transparent
+        );
+      }
+
       #theme-matery .matery-comment-shell .comment {
         margin-top: 0;
       }
@@ -282,12 +841,12 @@ const Style = () => {
         --waline-color: rgba(244, 244, 246, 0.92);
         --waline-light-grey: rgba(152, 155, 168, 0.82);
         --waline-dark-grey: rgba(203, 213, 225, 0.9);
-        --waline-theme-color: #f5b749;
-        --waline-active-color: #fbcf75;
+        --waline-theme-color: var(--obs-accent, #f5b749);
+        --waline-active-color: var(--obs-accent, #fbcf75);
         --waline-bg-color: rgba(11, 12, 16, 0.42);
         --waline-bg-color-light: rgba(255, 255, 255, 0.06);
-        --waline-bg-color-hover: rgba(255, 255, 255, 0.1);
-        --waline-border-color: rgba(255, 255, 255, 0.11);
+        --waline-bg-color-hover: rgba(var(--obs-top-glow-rgb), 0.14);
+        --waline-border-color: rgba(var(--obs-top-glow-rgb), 0.18);
         --waline-info-bg-color: rgba(255, 255, 255, 0.06);
         --waline-info-color: rgba(152, 155, 168, 0.9);
         --waline-box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
