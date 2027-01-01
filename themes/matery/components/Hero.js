@@ -175,7 +175,7 @@ const Hero = props => {
             ref={titleRef}
             className={`hero-festival-title ${
               activeFestivalId ? `hero-festival-title-${activeFestivalId}` : ''
-            } font-display relative cursor-default select-none text-4xl font-extrabold leading-[1.08] text-white sm:text-5xl md:text-7xl`}
+            } font-display relative cursor-default select-none text-4xl font-extrabold leading-[1.22] text-white sm:text-5xl md:text-7xl`}
           >
             {titleChars.map((ch, i) => (
               <span

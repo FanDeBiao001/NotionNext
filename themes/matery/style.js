@@ -375,9 +375,13 @@ const Style = () => {
         transform: translateY(0) scaleY(1);
       }
 
-      /* Hero 磁力字符 */
+      /* Hero 磁力字符（用对称 padding/负 margin 扩展渐变绘制盒，避免 g/y/p/q/j 等下伸部在 background-clip:text 下被裁剪） */
       #theme-matery .hero-letter {
         display: inline-block;
+        padding-block: 0.18em;
+        margin-block: -0.18em;
+        padding-inline: 0.02em;
+        margin-inline: -0.02em;
         will-change: transform;
         transition: transform 280ms var(--spring-out), color 220ms ease;
       }
