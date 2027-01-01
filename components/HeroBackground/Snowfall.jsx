@@ -343,10 +343,10 @@ export default function Snowfall({
 
     const getFlakeCount = () => {
       const baseCount = isMobile ? 28 : 56
-      return isArticlePage ? Math.max(12, Math.round(baseCount * 0.45)) : baseCount
+      return isArticlePage ? Math.max(18, Math.round(baseCount * 0.68)) : baseCount
     }
 
-    const opacityScale = isArticlePage ? 0.62 : 1
+    const opacityScale = isArticlePage ? 0.78 : 1
     let flakes = []
 
     const spawnSleigh = () => {

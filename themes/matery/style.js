@@ -977,6 +977,124 @@ const Style = () => {
         color: #ffffff !important;
       }
 
+      /* ====== Matery 常驻 Obsidian 暗黑正文高对比度变量（兼容 html 无 .dark 类时的浅色/自动模式） ====== */
+      #theme-matery {
+        --fg-color: rgba(244, 244, 246, 0.92) !important;
+        --fg-color-0: rgba(255, 255, 255, 0.1);
+        --fg-color-1: rgba(255, 255, 255, 0.18);
+        --fg-color-2: rgba(226, 232, 240, 0.56);
+        --fg-color-3: rgba(226, 232, 240, 0.72);
+        --fg-color-4: #ffffff;
+        --fg-color-5: rgba(255, 255, 255, 0.04);
+        --fg-color-6: rgba(244, 244, 246, 0.88);
+        --fg-color-icon: rgba(244, 244, 246, 0.9);
+
+        --bg-color: #12141c;
+        --bg-color-0: rgba(255, 255, 255, 0.08);
+        --bg-color-1: rgba(255, 255, 255, 0.06);
+        --bg-color-2: rgba(255, 255, 255, 0.14);
+
+        /* 暗底高可读 Notion 语义文字色 */
+        --notion-red: #fca5a5;
+        --notion-pink: #f9a8d4;
+        --notion-blue: #93c5fd;
+        --notion-purple: #c4b5fd;
+        --notion-teal: #5eead4;
+        --notion-yellow: #fde047;
+        --notion-orange: #fdba74;
+        --notion-brown: #d6b8a2;
+        --notion-gray: #9ca3af;
+
+        /* 暗底半透 Notion 背景高亮色（防止浅色高亮底配白字发虚） */
+        --notion-red_background: rgba(239, 68, 68, 0.22);
+        --notion-pink_background: rgba(236, 72, 153, 0.22);
+        --notion-blue_background: rgba(59, 130, 246, 0.22);
+        --notion-purple_background: rgba(139, 92, 246, 0.22);
+        --notion-teal_background: rgba(20, 184, 166, 0.22);
+        --notion-yellow_background: rgba(234, 179, 8, 0.22);
+        --notion-orange_background: rgba(249, 115, 22, 0.22);
+        --notion-brown_background: rgba(161, 136, 127, 0.24);
+        --notion-gray_background: rgba(148, 163, 184, 0.18);
+        --notion-green_background: rgba(34, 197, 94, 0.2);
+        --notion-default_background: rgba(255, 255, 255, 0.08);
+
+        --notion-red_background_co: rgba(239, 68, 68, 0.16);
+        --notion-pink_background_co: rgba(236, 72, 153, 0.16);
+        --notion-blue_background_co: rgba(59, 130, 246, 0.16);
+        --notion-purple_background_co: rgba(139, 92, 246, 0.16);
+        --notion-teal_background_co: rgba(20, 184, 166, 0.16);
+        --notion-yellow_background_co: rgba(234, 179, 8, 0.16);
+        --notion-orange_background_co: rgba(249, 115, 22, 0.16);
+        --notion-brown_background_co: rgba(161, 136, 127, 0.18);
+        --notion-gray_background_co: rgba(148, 163, 184, 0.14);
+        --notion-green_background_co: rgba(34, 197, 94, 0.16);
+        --notion-default_background_co: rgba(255, 255, 255, 0.06);
+      }
+
+      #theme-matery #notion-article,
+      #theme-matery #notion-article .notion,
+      #theme-matery #notion-article .notion-text,
+      #theme-matery #notion-article .notion-list,
+      #theme-matery #notion-article .notion-toggle,
+      #theme-matery #notion-article .notion-simple-table-cell {
+        color: rgba(241, 243, 248, 0.92);
+      }
+
+      #theme-matery #notion-article .notion-h,
+      #theme-matery #notion-article .notion-h-title,
+      #theme-matery #notion-article h1,
+      #theme-matery #notion-article h2,
+      #theme-matery #notion-article h3,
+      #theme-matery #notion-article h4,
+      #theme-matery #notion-article b,
+      #theme-matery #notion-article strong {
+        color: #ffffff;
+      }
+
+      #theme-matery #notion-article .notion-asset-caption {
+        color: rgba(203, 213, 225, 0.72);
+      }
+
+      #theme-matery #notion-article .notion-quote {
+        color: rgba(241, 245, 249, 0.9);
+        border-left-color: var(--obs-accent);
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      #theme-matery #notion-article .notion-callout {
+        color: rgba(241, 245, 249, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      #theme-matery #notion-article .notion-callout .notion-callout-text,
+      #theme-matery #notion-article .notion-callout .notion-text {
+        color: rgba(241, 245, 249, 0.92) !important;
+      }
+
+      #theme-matery #notion-article .notion-inline-code {
+        color: #fcd34d;
+        background: rgba(255, 255, 255, 0.09);
+      }
+
+      #theme-matery #notion-article .notion-hr {
+        border-top-color: rgba(255, 255, 255, 0.12);
+      }
+
+      #theme-matery #notion-article .notion-bookmark {
+        border-color: rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      #theme-matery #notion-article .notion-bookmark-title,
+      #theme-matery #notion-article .notion-bookmark-link-text {
+        color: #f4f4f6;
+      }
+
+      #theme-matery #notion-article .notion-bookmark-description {
+        color: rgba(203, 213, 225, 0.78);
+      }
+
       /* 封面渐变遮罩 */
       #theme-matery .header-cover::before {
         content: '';

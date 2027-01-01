@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 
-const MIST_HEIGHT = 96
+const MIST_HEIGHT = 112
 
 const WISP_COLORS = [
   '167, 139, 250', // 幽紫
@@ -284,7 +284,7 @@ export default function HalloweenMist({
     let lastTime = performance.now()
     let mistPhase = 0
     let lastEdgeDraw = 0
-    const opacityScale = isArticlePage ? 0.52 : 1
+    const opacityScale = isArticlePage ? 0.76 : 1
     let wisps = []
     let candies = []
     let bats = []
@@ -321,18 +321,17 @@ export default function HalloweenMist({
       }
 
       wisps = Array.from(
-        { length: isArticlePage ? 12 : isMobile ? 16 : 30 },
+        { length: isArticlePage ? 20 : isMobile ? 16 : 30 },
         () => createWisp(width, height, opacityScale)
       )
       candies = Array.from(
-        { length: isArticlePage ? 5 : isMobile ? 9 : 16 },
+        { length: isArticlePage ? 10 : isMobile ? 9 : 16 },
         () => createCandy(width, height, true, opacityScale)
       )
-      bats = isArticlePage
-        ? []
-        : Array.from({ length: isMobile ? 2 : 4 }, () =>
-            createBat(width, height)
-          )
+      bats = Array.from(
+        { length: isArticlePage ? 2 : isMobile ? 2 : 4 },
+        () => createBat(width, height)
+      )
     }
 
     const drawMistLayer = (

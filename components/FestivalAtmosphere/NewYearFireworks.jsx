@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 
-const HEARTH_HEIGHT = 56
+const HEARTH_HEIGHT = 108
 
 // 团圆喜庆暖金、朱砂红、香槟金与冰银配色
 const FIREWORK_THEMES = [
@@ -38,11 +38,16 @@ function createWarmDust(width, height, opacityScale) {
   }
 }
 
-function createRocket(width, height) {
-  // 从视口底部发射，优先分布在左右及上空，衬托中央内容
+function createRocket(width, height, isArticlePage = false) {
+  // 从视口底部发射；文章页优先落在左右留白区域，首页覆盖左右及上空
   const band = Math.random()
   let startX
-  if (band < 0.42) {
+  if (isArticlePage) {
+    startX =
+      band < 0.5
+        ? width * (0.04 + Math.random() * 0.14)
+        : width * (0.82 + Math.random() * 0.14)
+  } else if (band < 0.42) {
     startX = width * (0.08 + Math.random() * 0.26)
   } else if (band < 0.84) {
     startX = width * (0.66 + Math.random() * 0.26)
@@ -54,7 +59,7 @@ function createRocket(width, height) {
   const gravity = 0.13
   // 按运动学公式精确推算初速度，确保平稳抵达目标高度绽放
   const vy = -Math.sqrt(2 * gravity * travel)
-  const vx = (Math.random() - 0.5) * 1.6
+  const vx = (Math.random() - 0.5) * (isArticlePage ? 0.9 : 1.6)
   const theme =
     FIREWORK_THEMES[Math.floor(Math.random() * FIREWORK_THEMES.length)]
 
@@ -164,7 +169,7 @@ export default function NewYearFireworks({
     let lastHearthDraw = 0
     let nextLaunchIn = 180
     let initialSecondPending = !isArticlePage
-    const opacityScale = isArticlePage ? 0.52 : 1
+    const opacityScale = isArticlePage ? 0.78 : 1
 
     let bokehs = []
     let dust = []
@@ -203,10 +208,10 @@ export default function NewYearFireworks({
         return
       }
 
-      bokehs = Array.from({ length: isArticlePage ? 4 : isMobile ? 7 : 12 }, () =>
+      bokehs = Array.from({ length: isArticlePage ? 7 : isMobile ? 7 : 12 }, () =>
         createWarmBokeh(width, height, opacityScale)
       )
-      dust = Array.from({ length: isArticlePage ? 12 : isMobile ? 18 : 30 }, () =>
+      dust = Array.from({ length: isArticlePage ? 20 : isMobile ? 18 : 30 }, () =>
         createWarmDust(width, height, opacityScale)
       )
     }
@@ -220,39 +225,43 @@ export default function NewYearFireworks({
       hctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       hctx.clearRect(0, 0, width, HEARTH_HEIGHT)
 
-      // 底部团圆暖光地平线（温暖灯火红金色）
+      // 底部团圆暖光地平线（顶部留足透明缓冲带，确保在 y=0 处完全衰减至 0，绝不出现硬切线）
       const pulse = 0.88 + 0.12 * Math.sin(t * 0.025)
       const grad = hctx.createLinearGradient(0, 0, 0, HEARTH_HEIGHT)
       grad.addColorStop(0, 'rgba(245, 158, 11, 0)')
-      grad.addColorStop(0.55, `rgba(220, 68, 55, ${(0.12 * pulse).toFixed(3)})`)
-      grad.addColorStop(1, `rgba(251, 191, 36, ${(0.24 * pulse).toFixed(3)})`)
+      grad.addColorStop(0.32, 'rgba(245, 158, 11, 0)')
+      grad.addColorStop(0.72, `rgba(220, 68, 55, ${(0.09 * pulse).toFixed(3)})`)
+      grad.addColorStop(1, `rgba(251, 191, 36, ${(0.2 * pulse).toFixed(3)})`)
       hctx.fillStyle = grad
       hctx.fillRect(0, 0, width, HEARTH_HEIGHT)
 
-      // 柔和的底部灯火圆弧光晕点，营造万家灯火感
+      // 柔和底部灯火光晕点：半径严格小于 HEARTH_HEIGHT，顶部自然消融零截断
       const lanternSpots = isMobile ? 4 : 7
+      const spotRadius = isMobile ? 46 : 74
       for (let i = 0; i < lanternSpots; i++) {
         const lx = ((i + 0.5) / lanternSpots) * width
         const spotPulse = 0.72 + 0.28 * Math.sin(t * 0.03 + i * 1.4)
         const rad = hctx.createRadialGradient(
           lx,
-          HEARTH_HEIGHT + 4,
+          HEARTH_HEIGHT + 8,
           4,
           lx,
-          HEARTH_HEIGHT + 4,
-          isMobile ? 52 : 84
+          HEARTH_HEIGHT + 8,
+          spotRadius
         )
         rad.addColorStop(
           0,
-          `rgba(254, 240, 138, ${(0.22 * spotPulse).toFixed(3)})`
+          `rgba(254, 240, 138, ${(0.18 * spotPulse).toFixed(3)})`
         )
         rad.addColorStop(
-          0.45,
-          `rgba(245, 158, 11, ${(0.12 * spotPulse).toFixed(3)})`
+          0.48,
+          `rgba(245, 158, 11, ${(0.09 * spotPulse).toFixed(3)})`
         )
         rad.addColorStop(1, 'rgba(245, 158, 11, 0)')
         hctx.fillStyle = rad
-        hctx.fillRect(lx - 90, 0, 180, HEARTH_HEIGHT)
+        hctx.beginPath()
+        hctx.arc(lx, HEARTH_HEIGHT + 8, spotRadius, Math.PI, Math.PI * 2)
+        hctx.fill()
       }
     }
 
@@ -307,114 +316,116 @@ export default function NewYearFireworks({
         ctx.fill()
       }
 
-      // 3. 非文章页：底部发射升空烟花 + 高空绽放
-      if (!isArticlePage) {
-        nextLaunchIn -= elapsedMs
-        if (nextLaunchIn <= 0 && rockets.length < 3 && sparks.length < 180) {
-          rockets.push(createRocket(width, height))
-          if (initialSecondPending) {
-            initialSecondPending = false
-            nextLaunchIn = 520
-          } else {
-            nextLaunchIn = 1150 + Math.random() * 1150
-          }
+      // 3. 底部发射升空烟花 + 高空绽放（文章页降低频率并优先在两侧留白区绽放，不遮正文）
+      nextLaunchIn -= elapsedMs
+      const maxRockets = isArticlePage ? 1 : 3
+      const maxSparks = isArticlePage ? 90 : 180
+      if (
+        nextLaunchIn <= 0 &&
+        rockets.length < maxRockets &&
+        sparks.length < maxSparks
+      ) {
+        rockets.push(createRocket(width, height, isArticlePage))
+        if (initialSecondPending) {
+          initialSecondPending = false
+          nextLaunchIn = 520
+        } else {
+          nextLaunchIn = isArticlePage
+            ? 2400 + Math.random() * 1800
+            : 1150 + Math.random() * 1150
         }
+      }
 
-        // 升空火箭与尾焰
-        for (let i = rockets.length - 1; i >= 0; i--) {
-          const r = rockets[i]
-          r.trail.push({ x: r.x, y: r.y })
-          if (r.trail.length > 10) r.trail.shift()
+      // 升空火箭与尾焰
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i]
+        r.trail.push({ x: r.x, y: r.y })
+        if (r.trail.length > 10) r.trail.shift()
 
-          r.x += r.vx * dt
-          r.y += r.vy * dt
-          r.vy += r.gravity * dt
+        r.x += r.vx * dt
+        r.y += r.vy * dt
+        r.vy += r.gravity * dt
 
-          // 绘制升空火光尾迹
-          for (let t = 1; t < r.trail.length; t++) {
-            const ratio = t / r.trail.length
-            ctx.beginPath()
-            ctx.moveTo(r.trail[t - 1].x, r.trail[t - 1].y)
-            ctx.lineTo(r.trail[t].x, r.trail[t].y)
-            ctx.strokeStyle = `rgba(253, 224, 130, ${(ratio * 0.72).toFixed(3)})`
-            ctx.lineWidth = Math.max(1, ratio * 2.4)
-            ctx.stroke()
-          }
-
-          // 火箭亮头
+        for (let t = 1; t < r.trail.length; t++) {
+          const ratio = t / r.trail.length
           ctx.beginPath()
-          ctx.arc(r.x, r.y, 2.3, 0, Math.PI * 2)
-          ctx.fillStyle = 'rgba(255, 251, 235, 0.95)'
-          ctx.fill()
-
-          // 到达目标高度或速度趋零时引爆
-          if (r.vy >= -0.6 || r.y <= r.targetY) {
-            const { sparks: burstSparks, flash } = detonateRocket(r, isMobile)
-            sparks.push(...burstSparks)
-            flashes.push(flash)
-            rockets.splice(i, 1)
-          }
+          ctx.moveTo(r.trail[t - 1].x, r.trail[t - 1].y)
+          ctx.lineTo(r.trail[t].x, r.trail[t].y)
+          ctx.strokeStyle = `rgba(253, 224, 130, ${(ratio * 0.72 * opacityScale).toFixed(3)})`
+          ctx.lineWidth = Math.max(1, ratio * 2.4)
+          ctx.stroke()
         }
 
-        // 绽放瞬间柔光晕
-        for (let i = flashes.length - 1; i >= 0; i--) {
-          const fl = flashes[i]
-          fl.r += (fl.maxR - fl.r) * 0.14 * dt
-          fl.life -= 0.045 * dt
-          if (fl.life <= 0) {
-            flashes.splice(i, 1)
-            continue
-          }
-          const fg = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, fl.r)
-          fg.addColorStop(
-            0,
-            `rgba(${fl.rgb}, ${(fl.life * 0.24).toFixed(3)})`
-          )
-          fg.addColorStop(1, `rgba(${fl.rgb}, 0)`)
-          ctx.fillStyle = fg
+        ctx.beginPath()
+        ctx.arc(r.x, r.y, 2.3, 0, Math.PI * 2)
+        ctx.fillStyle = `rgba(255, 251, 235, ${(0.95 * opacityScale).toFixed(3)})`
+        ctx.fill()
+
+        if (r.vy >= -0.6 || r.y <= r.targetY) {
+          const { sparks: burstSparks, flash } = detonateRocket(r, isMobile)
+          sparks.push(...burstSparks)
+          flashes.push(flash)
+          rockets.splice(i, 1)
+        }
+      }
+
+      // 绽放瞬间柔光晕
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        const fl = flashes[i]
+        fl.r += (fl.maxR - fl.r) * 0.14 * dt
+        fl.life -= 0.045 * dt
+        if (fl.life <= 0) {
+          flashes.splice(i, 1)
+          continue
+        }
+        const fg = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, fl.r)
+        fg.addColorStop(
+          0,
+          `rgba(${fl.rgb}, ${(fl.life * 0.24 * opacityScale).toFixed(3)})`
+        )
+        fg.addColorStop(1, `rgba(${fl.rgb}, 0)`)
+        ctx.fillStyle = fg
+        ctx.beginPath()
+        ctx.arc(fl.x, fl.y, fl.r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+
+      // 多层礼花火花与垂柳尾迹
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i]
+        s.trail.push({ x: s.x, y: s.y })
+        if (s.trail.length > 5) s.trail.shift()
+
+        const damp = Math.pow(s.drag, dt)
+        s.vx *= damp
+        s.vy = s.vy * damp + s.gravity * dt
+        s.x += s.vx * dt
+        s.y += s.vy * dt
+        s.life -= s.decay * dt
+        s.twinkle += 0.28 * dt
+
+        if (s.life <= 0) {
+          sparks.splice(i, 1)
+          continue
+        }
+
+        const sparkle = s.life < 0.35 ? 0.55 + 0.45 * Math.sin(s.twinkle) : 1
+        const alpha = Math.min(0.86, s.life * 0.92 * sparkle * opacityScale)
+
+        for (let t = 1; t < s.trail.length; t++) {
+          const ratio = t / s.trail.length
           ctx.beginPath()
-          ctx.arc(fl.x, fl.y, fl.r, 0, Math.PI * 2)
-          ctx.fill()
+          ctx.moveTo(s.trail[t - 1].x, s.trail[t - 1].y)
+          ctx.lineTo(s.trail[t].x, s.trail[t].y)
+          ctx.strokeStyle = `rgba(${s.rgb}, ${(alpha * ratio * 0.72).toFixed(3)})`
+          ctx.lineWidth = Math.max(0.8, s.r * ratio * 0.9)
+          ctx.stroke()
         }
 
-        // 多层礼花火花与垂柳尾迹
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const s = sparks[i]
-          s.trail.push({ x: s.x, y: s.y })
-          if (s.trail.length > 5) s.trail.shift()
-
-          const damp = Math.pow(s.drag, dt)
-          s.vx *= damp
-          s.vy = s.vy * damp + s.gravity * dt
-          s.x += s.vx * dt
-          s.y += s.vy * dt
-          s.life -= s.decay * dt
-          s.twinkle += 0.28 * dt
-
-          if (s.life <= 0) {
-            sparks.splice(i, 1)
-            continue
-          }
-
-          const sparkle =
-            s.life < 0.35 ? 0.55 + 0.45 * Math.sin(s.twinkle) : 1
-          const alpha = Math.min(0.86, s.life * 0.92 * sparkle)
-
-          for (let t = 1; t < s.trail.length; t++) {
-            const ratio = t / s.trail.length
-            ctx.beginPath()
-            ctx.moveTo(s.trail[t - 1].x, s.trail[t - 1].y)
-            ctx.lineTo(s.trail[t].x, s.trail[t].y)
-            ctx.strokeStyle = `rgba(${s.rgb}, ${(alpha * ratio * 0.72).toFixed(3)})`
-            ctx.lineWidth = Math.max(0.8, s.r * ratio * 0.9)
-            ctx.stroke()
-          }
-
-          ctx.beginPath()
-          ctx.arc(s.x, s.y, Math.max(0.6, s.r * s.life), 0, Math.PI * 2)
-          ctx.fillStyle = `rgba(${s.rgb}, ${alpha.toFixed(3)})`
-          ctx.fill()
-        }
+        ctx.beginPath()
+        ctx.arc(s.x, s.y, Math.max(0.6, s.r * s.life), 0, Math.PI * 2)
+        ctx.fillStyle = `rgba(${s.rgb}, ${alpha.toFixed(3)})`
+        ctx.fill()
       }
 
       if (enableEdge && now - lastHearthDraw > 60) {

@@ -162,7 +162,7 @@ const LayoutBase = props => {
     }
   }
   const festivalEdgeEffect = serverFestival?.edgeEffect !== false
-  const festivalArticleEdgeEffect = Boolean(serverFestival?.articleEdgeEffect)
+  const festivalArticleEdgeEffect = serverFestival?.articleEdgeEffect !== false
   const containerSlot =
     router.route === '/' ? (
       <Announcement {...props} />

@@ -45,7 +45,7 @@ export default function CoderMatrix({
     let dpr = Math.min(window.devicePixelRatio || 1, 2)
     let rafId = null
     let lastTime = performance.now()
-    const opacityScale = isArticlePage ? 0.52 : 1
+    const opacityScale = isArticlePage ? 0.74 : 1
     let streams = []
 
     const setup = (preserveState = false) => {
@@ -73,7 +73,7 @@ export default function CoderMatrix({
 
       const colGap = width < 768 ? 58 : 48
       const totalCols = Math.floor(width / colGap)
-      const activeRatio = isArticlePage ? 0.25 : 0.45
+      const activeRatio = isArticlePage ? 0.35 : 0.45
       streams = []
       for (let i = 0; i < totalCols; i++) {
         if (Math.random() < activeRatio) {

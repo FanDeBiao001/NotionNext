@@ -29,9 +29,9 @@ module.exports = {
   // 是否开启边缘微装饰层（如圣诞积雪、万圣薄雾、春节底边暖金微光）
   FESTIVAL_EDGE_EFFECT: process.env.FESTIVAL_EDGE_EFFECT !== 'false',
 
-  // 文章详情页是否保留边缘装饰层（默认关闭以保持阅读专注）
+  // 文章详情页是否保留边缘装饰层（默认开启，正文 z-10 保持清晰不遮挡，可按需设为 false）
   FESTIVAL_ARTICLE_EDGE_EFFECT:
-    process.env.FESTIVAL_ARTICLE_EDGE_EFFECT === 'true',
+    process.env.FESTIVAL_ARTICLE_EDGE_EFFECT !== 'false',
 
   // 是否允许 URL 参数 ?festival=xxx 临时预览节日效果
   FESTIVAL_ALLOW_PREVIEW: process.env.FESTIVAL_ALLOW_PREVIEW !== 'false',

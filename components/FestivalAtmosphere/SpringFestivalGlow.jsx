@@ -56,7 +56,7 @@ export default function SpringFestivalGlow({
     let lastTime = performance.now()
     let waveTime = 0
     let lastEdgeDraw = 0
-    const opacityScale = isArticlePage ? 0.58 : 1
+    const opacityScale = isArticlePage ? 0.78 : 1
     let embers = []
 
     const setup = (preserveState = false) => {
@@ -90,7 +90,7 @@ export default function SpringFestivalGlow({
       }
 
       const base = width < 768 ? 22 : 44
-      const count = isArticlePage ? Math.max(12, Math.round(base * 0.45)) : base
+      const count = isArticlePage ? Math.max(18, Math.round(base * 0.65)) : base
       embers = Array.from({ length: count }, () =>
         createEmber(width, height, true, opacityScale)
       )

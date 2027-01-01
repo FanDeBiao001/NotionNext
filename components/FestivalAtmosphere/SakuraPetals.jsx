@@ -236,7 +236,7 @@ export default function SakuraPetals({
     let rafId = null
     let lastTime = performance.now()
     let lastBranchDraw = 0
-    const opacityScale = isArticlePage ? 0.55 : 1
+    const opacityScale = isArticlePage ? 0.76 : 1
     let items = []
 
     const setup = (preserveState = false) => {
@@ -270,8 +270,8 @@ export default function SakuraPetals({
         return
       }
 
-      const petalCount = isArticlePage ? 10 : isMobile ? 16 : 32
-      const blossomCount = isArticlePage ? 2 : isMobile ? 4 : 7
+      const petalCount = isArticlePage ? 20 : isMobile ? 16 : 32
+      const blossomCount = isArticlePage ? 4 : isMobile ? 4 : 7
 
       items = [
         ...Array.from({ length: petalCount }, () =>

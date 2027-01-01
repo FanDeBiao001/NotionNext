@@ -57,7 +57,7 @@ export default function MidAutumnLanterns({
     let dpr = Math.min(window.devicePixelRatio || 1, 2)
     let rafId = null
     let lastTime = performance.now()
-    const opacityScale = isArticlePage ? 0.56 : 1
+    const opacityScale = isArticlePage ? 0.76 : 1
     let lanterns = []
     let dust = []
 
@@ -82,8 +82,8 @@ export default function MidAutumnLanterns({
         return
       }
 
-      const lanternCount = isArticlePage ? 3 : width < 768 ? 5 : 8
-      const dustCount = isArticlePage ? 10 : width < 768 ? 14 : 24
+      const lanternCount = isArticlePage ? 5 : width < 768 ? 5 : 8
+      const dustCount = isArticlePage ? 16 : width < 768 ? 14 : 24
 
       lanterns = Array.from({ length: lanternCount }, () =>
         createLantern(width, height, true, opacityScale)
